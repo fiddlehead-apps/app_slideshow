@@ -95,7 +95,8 @@ nonisolated enum Bookmark {
 
     static func make(_ url: URL) -> Data? {
         #if targetEnvironment(macCatalyst)
-        // The sandbox only lets the app read what the user picked, so the bookmark asks for no more.
+        // The app only reads what the user picked, so the bookmark asks for no more. (The
+        // sandbox entitlement is read-write only because the Catalyst document picker needs it.)
         if let d = try? url.bookmarkData(options: [.withSecurityScope, .securityScopeAllowOnlyReadAccess],
                                          includingResourceValuesForKeys: nil, relativeTo: nil) {
             return d

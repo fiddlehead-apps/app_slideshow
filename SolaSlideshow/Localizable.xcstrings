@@ -1569,6 +1569,17 @@
         }
       }
     },
+    "What you chose couldn’t be opened. Please try again." : {
+      "comment" : "Error on the start screen when the folder or files picked in Files don’t reach the app",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Gewählte ließ sich nicht öffnen. Bitte versuche es noch einmal."
+          }
+        }
+      }
+    },
     "While it plays" : {
       "comment" : "Help heading",
       "localizations" : {

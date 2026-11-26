@@ -174,7 +174,15 @@ struct RootView: View {
     }
 
     private func handleImport(_ result: Result<[URL], Error>) {
-        guard case .success(let urls) = result, !urls.isEmpty else { return }
+        // A pick that doesn't reach the app (on the Mac, for example when the sandbox refuses
+        // access) says so instead of doing nothing.
+        guard case .success(let urls) = result, !urls.isEmpty else {
+            if case .failure(let error) = result, (error as? CocoaError)?.code == .userCancelled { return }
+            message = .init(text: String(localized: "What you chose couldn’t be opened. Please try again.",
+                                         comment: "Error on the start screen when the folder or files picked in Files don’t reach the app"),
+                            isError: true)
+            return
+        }
         if importFolder {
             let folder = urls[0]
             let access = FolderAccess(folder)

@@ -24,9 +24,13 @@ SOLA_APP_ENTITLEMENTS_NO =
 SOLA_APP_ENTITLEMENTS_YES = Config/SolaSlideshow-iCloud.entitlements
 SOLA_APP_ENTITLEMENTS = $(SOLA_APP_ENTITLEMENTS_$(SOLA_ICLOUD))
 
-// The Mac app runs in the App Sandbox (required for the Mac App Store): it may read the
+// The Mac app runs in the App Sandbox (required for the Mac App Store): it may open the
 // folders and files the user picks, keep bookmarks to them, and read the Photos library.
 // Only the iCloud build may open network connections.
+// User-selected files need read-write although the app only reads: the Mac Catalyst
+// document picker passes the pick on with a read-write sandbox extension, and with the
+// read-only entitlement that fails and the pick never arrives. The folder bookmarks stay
+// read-only (Bookmark.make).
 SOLA_MAC_ENTITLEMENTS_NO = Config/SolaSlideshow-Mac.entitlements
 SOLA_MAC_ENTITLEMENTS_YES = Config/SolaSlideshow-Mac-iCloud.entitlements
 SOLA_APP_ENTITLEMENTS[sdk=macosx*] = $(SOLA_MAC_ENTITLEMENTS_$(SOLA_ICLOUD))
