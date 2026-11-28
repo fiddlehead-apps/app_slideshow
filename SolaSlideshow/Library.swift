@@ -317,7 +317,14 @@ final class Library {
         formerImages[id] = nil
         persist()
         try? FileManager.default.removeItem(at: directory(for: id))
-        if cloud.knows(id) { cloud.deleted(Self.records(id, images: max(s.saved, s.count))) }
+        if mayBeInICloud(s) { cloud.deleted(Self.records(id, images: max(s.saved, s.count))) }
+    }
+
+    /// Whether iCloud may hold records of this slideshow, so a deletion has to go there too.
+    /// Only slideshows with a copy are uploaded. `knows` alone misses records another device
+    /// uploaded before this one could fetch them (sync turned on without a connection).
+    private func mayBeInICloud(_ s: Show) -> Bool {
+        cloud.knows(s.id) || (cloud.isOn && s.copy)
     }
 
     // MARK: Folders and albums
@@ -555,7 +562,8 @@ final class Library {
     }
 
     /// Removes the saved images of a slideshow that goes on playing from its folder or album.
-    private func dropCopies(_ id: String) {
+    /// `tellICloud` is false when the deletion came from iCloud in the first place.
+    private func dropCopies(_ id: String, tellICloud: Bool = true) {
         guard let s = show(id) else { return }
         let fm = FileManager.default
         let files = (try? fm.contentsOfDirectory(at: directory(for: id), includingPropertiesForKeys: nil)) ?? []
@@ -572,7 +580,7 @@ final class Library {
             $0.names = []
         }
         // A slideshow without a copy isn't in iCloud.
-        if cloud.knows(id) { cloud.deleted(Self.records(id, images: max(s.saved, s.count))) }
+        if tellICloud, mayBeInICloud(s) { cloud.deleted(Self.records(id, images: max(s.saved, s.count))) }
     }
 
     /// Queues a slideshow for copying. Copies are made one slideshow after the other; a pick
@@ -904,24 +912,38 @@ extension Library: CloudSyncStore {
     func remove(_ id: CKRecord.ID) {
         switch RecordName(id.recordName) {
         case .show(let sid):
-            if queue.remove(sid) { copying?.cancel() }
-            if show(sid)?.hasReference == true {
-                // Gone from iCloud (deleted, or its copy was turned off, on another device). Its
-                // folder or album is here, so it stays and plays from there without the copy.
-                dropCopies(sid)
-                break
+            if queue.remove(sid), let task = copying {
+                // Its copy is being made right now. Clean up once that has stopped, so an image
+                // it is still writing doesn't land in the folder after it was emptied.
+                task.cancel()
+                Task {
+                    await task.value
+                    applyRemoteRemoval(sid)
+                    persist()
+                }
+            } else {
+                applyRemoteRemoval(sid)
             }
-            shows.removeAll { $0.id == sid }
-            thumbs[sid] = nil
-            shapeCache[sid] = nil
-            formerImages[sid] = nil
-            try? FileManager.default.removeItem(at: directory(for: sid))
         case .image(let sid, let index):
             try? FileManager.default.removeItem(at: imageURL(sid, index))
             touched.insert(sid)
         case .defaults, nil:
             break
         }
+    }
+
+    /// A slideshow deleted from iCloud, or whose copy was turned off, on another device.
+    private func applyRemoteRemoval(_ sid: String) {
+        if show(sid)?.hasReference == true {
+            // Its folder or album is here, so it stays and plays from there without the copy.
+            dropCopies(sid, tellICloud: false)
+            return
+        }
+        shows.removeAll { $0.id == sid }
+        thumbs[sid] = nil
+        shapeCache[sid] = nil
+        formerImages[sid] = nil
+        try? FileManager.default.removeItem(at: directory(for: sid))
     }
 
     func didApplyChanges() {

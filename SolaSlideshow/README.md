@@ -215,7 +215,10 @@ without an annotation runs on the main actor. `Models.swift`, `CopyQueue`,
   is drawn on black. Thumbnails are 168 px center-cropped squares at JPEG 0.8
   (`[Images.swift:Images.shrink]`).
 - Each image read times out after `readTimeout = .seconds(180)` and is skipped
-  (`[Library.swift:readTimeout]`). Running out of space stops the copy.
+  (`[Library.swift:readTimeout]`). `Timeout.run` returns on time even when the read doesn't
+  react to cancellation; the read is cancelled and left to end on its own
+  (`[Images.swift:Timeout]`). A file read cancelled after access was granted stops before
+  reading (`[Images.swift:coordinatedRead]`). Running out of space stops the copy.
 - When no image could be read, or storage is full: a slideshow with a folder or album drops
   its copies and plays from the source. One without a source is removed if nothing was
   saved, and otherwise keeps what was saved (`done = false`, "Only 37 of 100 images were
@@ -243,10 +246,14 @@ without an annotation runs on the main actor. `Models.swift`, `CopyQueue`,
   slideshow (rename, hide, settings, played), also while its copy is still running
   (`[Library.swift:edit]`). At launch, slideshows with copies that iCloud doesn't know yet
   are queued (`[Library.swift:queueUnsent]`).
-- Turning a copy off, or deleting it, deletes its records from iCloud
-  (`[Library.swift:dropCopies, delete]`).
+- Turning a copy off, or deleting it, deletes its records from iCloud when this device
+  knows them, or when sync is on and the slideshow has a copy, so records another device
+  uploaded before this one could fetch them don't bring it back (`[Library.swift:mayBeInICloud]`).
+  A deletion that came from iCloud is not sent back.
 - The first upload after turning sync on happens only after a successful fetch, so records
-  already in iCloud are not uploaded again (`[CloudSync.swift:syncNow, firstUploadPending]`).
+  already in iCloud are not uploaded again. It is queued after `syncNow`'s fetch or after the
+  first fetch the engine makes on its own, whichever comes first
+  (`[CloudSync.swift:queueFirstUpload, firstUploadPending]`).
 - Conflicts: the newer side wins, separately for details (`modified`: name, settings,
   hidden, created, lastPlayed) and images (`content`: folder, names, count, done); a local
   bookmark keeps the local folder; the result always has `copy = true`, so a local
@@ -254,7 +261,8 @@ without an annotation runs on the main actor. `Models.swift`, `CopyQueue`,
   (`[Models.swift:Show.merged]`). `Defaults` compare with `settings-modified`
   (`[Library.swift:merge]`).
 - A remote deletion keeps the slideshow without its copy if this device has the folder or
-  album (`[Library.swift:remove]`).
+  album. If its copy is being made, the cleanup waits until the copy task has stopped
+  (`[Library.swift:remove, applyRemoteRemoval]`).
 - Send batches stop at 200 records or 20 records with an asset
   (`[CloudSync.swift:nextRecordZoneChangeBatch]`).
 - Send errors: `serverRecordChanged` merges (and fetches the record again in full if the
@@ -375,6 +383,6 @@ These follow the shared principles in `../sola-common/hidden-items.md`; the desi
 - Run: `./build.sh --test` (unit tests in `SolaSlideshowTests/`: `Show` and
   `ShowSettings` decoding including old lists, `hasReference`/`playsFromCopy`,
   `ImageShape` and `OrientationFilter.allows`, `Show.merged`, `CopyQueue`,
-  `Library.match`, `Unlock.outcome`).
+  `Library.match`, `Unlock.outcome`, `Timeout.run`).
 - Compile checks: `./build.sh --sim` (iOS simulator) and `./build.sh --mac-check`
   (Mac Catalyst), both without signing.

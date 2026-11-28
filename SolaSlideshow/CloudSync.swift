@@ -166,19 +166,23 @@ final class CloudSync {
         guard let engine else { return }
         do {
             try await engine.fetchChanges()
-            if saved.firstUploadPending == true, engine === self.engine {
-                // Only after a fetch that worked, so items that are already in iCloud aren't
-                // uploaded again. If sync was turned on without a connection, this is where
-                // what is on the device gets queued once the connection is back.
-                engine.state.add(pendingDatabaseChanges: [.saveZone(CKRecordZone(zoneID: zoneID))])
-                uploadAll(onlyNew: true)
-                saved.firstUploadPending = nil
-                persist()
-            }
+            queueFirstUpload(engine)
             try await engine.sendChanges()
         } catch {
             report(error)
         }
+    }
+
+    /// Queues what is on the device for its first upload after sync was turned on. Only after
+    /// a fetch that worked, so items that are already in iCloud aren't uploaded again. If sync
+    /// was turned on without a connection, this happens once the connection is back: after
+    /// `syncNow`'s fetch, or after the first fetch the engine makes on its own.
+    private func queueFirstUpload(_ engine: CKSyncEngine) {
+        guard saved.firstUploadPending == true, engine === self.engine else { return }
+        engine.state.add(pendingDatabaseChanges: [.saveZone(CKRecordZone(zoneID: zoneID))])
+        uploadAll(onlyNew: true)
+        saved.firstUploadPending = nil
+        persist()
     }
 
     private func start() {
@@ -285,6 +289,7 @@ extension CloudSync: CKSyncEngineDelegate {
             if case .problem = status {} else { status = .syncing }
 
         case .didFetchChanges, .didSendChanges:
+            if case .didFetchChanges = event { queueFirstUpload(syncEngine) }
             if syncEngine.state.pendingRecordZoneChanges.isEmpty, syncEngine.state.pendingDatabaseChanges.isEmpty {
                 status = .upToDate
                 lastSync = .now

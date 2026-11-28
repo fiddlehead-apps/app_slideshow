@@ -107,7 +107,7 @@ SolaSlideshowApp ─ RootView (one per window)
 - tools: [./tools/README.md](./tools/README.md) – `make_icon.py`, regenerates the 1024 px
   app icon.
 - SolaSlideshowTests – unit tests (Swift Testing): decoding of old lists (`Models`),
-  `Show.merged`, `CopyQueue`, `Library.match`, `Unlock.outcome`. No contract file (tests only).
+  `Show.merged`, `CopyQueue`, `Library.match`, `Unlock.outcome`, `Timeout.run`. No contract file (tests only).
 - Config – `Config.xcconfig` (bundle ID, team, iCloud switch), `SolaSlideshow-Info.plist`
   (`SolaCloudKitContainer`), entitlements for iCloud and the Mac sandbox. No source code.
   `SolaSlideshow-Info.plist` always declares `UIBackgroundModes = remote-notification`,

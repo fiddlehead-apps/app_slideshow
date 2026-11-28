@@ -52,16 +52,7 @@ nonisolated enum SourceItem: Sendable {
     /// Like `data()`, but gives up after `timeout`, so one image that never arrives (no
     /// network, a download that hangs) can't hold up everything after it.
     @concurrent func data(timeout: Duration) async throws -> Data {
-        try await withThrowingTaskGroup(of: Data.self) { group in
-            group.addTask { try await self.data() }
-            group.addTask {
-                try await Task.sleep(for: timeout)
-                throw ImageError.timedOut
-            }
-            defer { group.cancelAll() }
-            guard let first = try await group.next() else { throw ImageError.unreadable }
-            return first
-        }
+        try await Timeout.run(timeout) { try await self.data() }
     }
 
     @concurrent private static func coordinatedRead(_ url: URL) async throws -> Data {
@@ -72,7 +63,12 @@ nonisolated enum SourceItem: Sendable {
             var coordError: NSError?
             var result: Result<Data, Error> = .failure(ImageError.unreadable)
             coordinator.coordinate(readingItemAt: url, options: [], error: &coordError) { u in
-                result = Result { try Data(contentsOf: u) }
+                // cancel() only stops a coordinator that is still waiting; once access is granted,
+                // a read cancelled meanwhile would still read the whole file.
+                result = Result {
+                    try Task.checkCancellation()
+                    return try Data(contentsOf: u)
+                }
             }
             if let coordError { throw coordError }
             return try result.get()
@@ -83,6 +79,58 @@ nonisolated enum SourceItem: Sendable {
 }
 
 nonisolated enum ImageError: Error { case unreadable, encodeFailed, timedOut }
+
+/// Gives up on work that takes too long, also when the work doesn't react to being cancelled
+/// (a task group would wait for it anyway). The work is cancelled and left to end on its own.
+nonisolated enum Timeout {
+    static func run<T: Sendable>(_ limit: Duration, _ work: @escaping @Sendable () async throws -> T) async throws -> T {
+        let race = Race<T>()
+        let worker = Task {
+            do { race.finish(.success(try await work())) } catch { race.finish(.failure(error)) }
+        }
+        let timer = Task {
+            try await Task.sleep(for: limit)
+            race.finish(.failure(ImageError.timedOut))
+        }
+        defer {
+            worker.cancel()
+            timer.cancel()
+        }
+        return try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { race.wait($0) }
+        } onCancel: {
+            race.finish(.failure(CancellationError()))
+        }
+    }
+
+    /// Whichever finishes first resumes the caller; later results are dropped.
+    private final class Race<T: Sendable>: @unchecked Sendable {
+        private let lock = NSLock()
+        private var continuation: CheckedContinuation<T, Error>?
+        private var result: Result<T, Error>?
+
+        func wait(_ c: CheckedContinuation<T, Error>) {
+            lock.lock()
+            if let result {
+                lock.unlock()
+                c.resume(with: result)
+            } else {
+                continuation = c
+                lock.unlock()
+            }
+        }
+
+        func finish(_ r: Result<T, Error>) {
+            lock.lock()
+            guard result == nil else { lock.unlock(); return }
+            result = r
+            let c = continuation
+            continuation = nil
+            lock.unlock()
+            c?.resume(with: r)
+        }
+    }
+}
 
 /// Remembers a folder picked in Files, so a slideshow can open it again later.
 nonisolated enum Bookmark {
