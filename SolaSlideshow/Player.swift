@@ -47,7 +47,9 @@ final class Player {
     /// Called when nothing in the slideshow could be opened.
     var onFailure: ((String) -> Void)?
 
-    private let library: Library
+    let library: Library
+    /// Why the copy of the playing slideshow couldn't be turned on or off.
+    private(set) var copyProblem: String?
     private var source: Source?
     private var dir = 1
     private var token = 0
@@ -81,6 +83,7 @@ final class Player {
         self.label = label
         self.showID = showID
         self.settings = settings
+        copyProblem = nil
         current = nil
         sheetOpen = false
         playing = true
@@ -125,6 +128,9 @@ final class Player {
         guard let s = library.saving, s.id == showID else { return nil }
         return String(localized: "Saving for quick access: \(s.saved) of \(s.total)")
     }
+
+    /// The playing slideshow as it is in the list.
+    var show: Show? { showID.flatMap(library.show) }
 
     var displayLabel: String {
         if let id = showID, let s = library.show(id) { return s.name }
@@ -272,7 +278,7 @@ final class Player {
     private func image(for index: Int) async -> UIImage? {
         if let t = loads[index] { return await t.value }
         guard let source else { return nil }
-        let maxPixel = Images.maxEdge
+        let maxPixel = Images.displayEdge
         let task: Task<UIImage?, Never>
         switch source {
         case .items(let items):
@@ -358,6 +364,60 @@ final class Player {
 
     // MARK: Settings
 
+    /// Turns the saved copy of the playing slideshow on or off.
+    func setCopy(_ on: Bool) {
+        guard let id = showID, let s = library.show(id) else { return }
+        copyProblem = nil
+        Task {
+            if !on, case .stored = source {
+                // The copies it is playing from are about to go: carry on from the folder or album.
+                guard let items = await freshItems(of: s), showID == id else { return }
+                replaceSource(.items(items))
+            }
+            if let error = await library.setCopy(id, on), showID == id {
+                copyProblem = library.explain(error, for: s)
+            }
+        }
+    }
+
+    /// Makes the copy of the playing slideshow again, from what its folder or album holds now.
+    func updateCopy() {
+        guard let id = showID, let s = library.show(id) else { return }
+        copyProblem = nil
+        Task {
+            guard let items = await freshItems(of: s) else { return }
+            // The old copies go first, so it can't keep playing from them.
+            if showID == id, case .stored = source { replaceSource(.items(items)) }
+            library.recopy(id, items)
+        }
+    }
+
+    /// What is in a slideshow's folder or album now. Says why if there is nothing to play.
+    private func freshItems(of s: Show) async -> [SourceItem]? {
+        switch await library.source(of: s.id, ask: true) {
+        case .success(let items) where !items.isEmpty:
+            return items
+        case .success:
+            copyProblem = library.explain(.gone, for: s)
+            return nil
+        case .failure(let error):
+            copyProblem = library.explain(error, for: s)
+            return nil
+        }
+    }
+
+    /// Carries on with the same slideshow from another source, starting at its first image.
+    private func replaceSource(_ new: Source) {
+        loads.values.forEach { $0.cancel() }
+        loads = [:]
+        bad = []
+        skipped = []
+        shapes = nil
+        noMatches = false
+        source = new
+        applyOrder(keeping: nil)
+    }
+
     func change(_ edit: (inout ShowSettings) -> Void) {
         let old = settings
         edit(&settings)
@@ -369,7 +429,10 @@ final class Player {
             buildOrder(keeping: order[pos])
             preload()
         }
-        library.defaults = settings
+        // The image format belongs to this slideshow alone: new ones start with all images.
+        var forNew = settings
+        forNew.orientation = .all
+        library.defaults = forNew
         if let showID { library.setSettings(showID, settings) }
         if settings.interval != old.interval { updateClock() }
     }

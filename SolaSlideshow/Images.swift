@@ -22,47 +22,171 @@ nonisolated final class FolderAccess: Sendable {
 nonisolated enum SourceItem: Sendable {
     case file(URL, name: String, access: FolderAccess?)
     case photo(PhotosPickerItem)
+    /// An image from an album in Photos, by its `PHAsset.localIdentifier`.
+    case asset(String)
 
     var name: String {
         switch self {
         case .file(_, let name, _): name
-        case .photo: ""
+        case .photo, .asset: ""
         }
     }
 
     /// Reads the image bytes. Files are read through a file coordinator, which
-    /// makes iCloud Drive download items that are not on the device yet.
+    /// makes iCloud Drive download items that are not on the device yet. Cancelling the
+    /// task stops a read that is still waiting for a download.
     @concurrent func data() async throws -> Data {
         switch self {
         case .file(let url, _, let access):
-            return try withExtendedLifetime(access) { try Self.coordinatedRead(url) }
+            let d = try await Self.coordinatedRead(url)
+            withExtendedLifetime(access) {}
+            return d
         case .photo(let item):
             guard let d = try await item.loadTransferable(type: Data.self) else { throw ImageError.unreadable }
             return d
+        case .asset(let id):
+            return try await PhotoAlbums.data(forAsset: id)
         }
     }
 
-    private static func coordinatedRead(_ url: URL) throws -> Data {
-        var coordError: NSError?
-        var result: Result<Data, Error> = .failure(ImageError.unreadable)
-        NSFileCoordinator().coordinate(readingItemAt: url, options: [], error: &coordError) { u in
-            result = Result { try Data(contentsOf: u) }
+    /// Like `data()`, but gives up after `timeout`, so one image that never arrives (no
+    /// network, a download that hangs) can't hold up everything after it.
+    @concurrent func data(timeout: Duration) async throws -> Data {
+        try await Timeout.run(timeout) { try await self.data() }
+    }
+
+    @concurrent private static func coordinatedRead(_ url: URL) async throws -> Data {
+        // cancel() may be called from any thread; it makes a waiting coordinate() return.
+        nonisolated(unsafe) let coordinator = NSFileCoordinator()
+        return try await withTaskCancellationHandler {
+            try Task.checkCancellation()
+            var coordError: NSError?
+            var result: Result<Data, Error> = .failure(ImageError.unreadable)
+            coordinator.coordinate(readingItemAt: url, options: [], error: &coordError) { u in
+                // cancel() only stops a coordinator that is still waiting; once access is granted,
+                // a read cancelled meanwhile would still read the whole file.
+                result = Result {
+                    try Task.checkCancellation()
+                    return try Data(contentsOf: u)
+                }
+            }
+            if let coordError { throw coordError }
+            return try result.get()
+        } onCancel: {
+            coordinator.cancel()
         }
-        if let coordError { throw coordError }
-        return try result.get()
     }
 }
 
-nonisolated enum ImageError: Error { case unreadable, encodeFailed }
+nonisolated enum ImageError: Error { case unreadable, encodeFailed, timedOut }
+
+/// Gives up on work that takes too long, also when the work doesn't react to being cancelled
+/// (a task group would wait for it anyway). The work is cancelled and left to end on its own.
+nonisolated enum Timeout {
+    static func run<T: Sendable>(_ limit: Duration, _ work: @escaping @Sendable () async throws -> T) async throws -> T {
+        let race = Race<T>()
+        let worker = Task {
+            do { race.finish(.success(try await work())) } catch { race.finish(.failure(error)) }
+        }
+        let timer = Task {
+            try await Task.sleep(for: limit)
+            race.finish(.failure(ImageError.timedOut))
+        }
+        defer {
+            worker.cancel()
+            timer.cancel()
+        }
+        return try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { race.wait($0) }
+        } onCancel: {
+            race.finish(.failure(CancellationError()))
+        }
+    }
+
+    /// Whichever finishes first resumes the caller; later results are dropped.
+    private final class Race<T: Sendable>: @unchecked Sendable {
+        private let lock = NSLock()
+        private var continuation: CheckedContinuation<T, Error>?
+        private var result: Result<T, Error>?
+
+        func wait(_ c: CheckedContinuation<T, Error>) {
+            lock.lock()
+            if let result {
+                lock.unlock()
+                c.resume(with: result)
+            } else {
+                continuation = c
+                lock.unlock()
+            }
+        }
+
+        func finish(_ r: Result<T, Error>) {
+            lock.lock()
+            guard result == nil else { lock.unlock(); return }
+            result = r
+            let c = continuation
+            continuation = nil
+            lock.unlock()
+            c?.resume(with: r)
+        }
+    }
+}
+
+/// Remembers a folder picked in Files, so a slideshow can open it again later.
+nonisolated enum Bookmark {
+    nonisolated struct Opened: Sendable {
+        let url: URL
+        let access: FolderAccess
+        /// A new bookmark if the old one needs replacing (the folder was moved or renamed).
+        let fresh: Data?
+    }
+
+    static func make(_ url: URL) -> Data? {
+        #if targetEnvironment(macCatalyst)
+        // The app only reads what the user picked, so the bookmark asks for no more. (The
+        // sandbox entitlement is read-write only because the Catalyst document picker needs it.)
+        if let d = try? url.bookmarkData(options: [.withSecurityScope, .securityScopeAllowOnlyReadAccess],
+                                         includingResourceValuesForKeys: nil, relativeTo: nil) {
+            return d
+        }
+        #endif
+        return try? url.bookmarkData(options: [], includingResourceValuesForKeys: nil, relativeTo: nil)
+    }
+
+    private static func resolve(_ data: Data) -> (url: URL, stale: Bool)? {
+        var stale = false
+        #if targetEnvironment(macCatalyst)
+        if let u = try? URL(resolvingBookmarkData: data, options: .withSecurityScope, relativeTo: nil, bookmarkDataIsStale: &stale) {
+            return (u, stale)
+        }
+        #endif
+        guard let u = try? URL(resolvingBookmarkData: data, options: [], relativeTo: nil, bookmarkDataIsStale: &stale) else { return nil }
+        return (u, stale)
+    }
+
+    /// Opens the folder a bookmark points to. nil if it is gone or can't be reached right now.
+    @concurrent static func open(_ data: Data) async -> Opened? {
+        guard let found = resolve(data) else { return nil }
+        let access = FolderAccess(found.url)
+        guard (try? found.url.checkResourceIsReachable()) == true else { return nil }
+        return Opened(url: found.url, access: access, fresh: found.stale ? make(found.url) : nil)
+    }
+
+    /// The same folder gives the same path, however it was picked.
+    static func path(_ url: URL) -> String { url.standardizedFileURL.resolvingSymlinksInPath().path }
+}
 
 nonisolated enum Images {
     static let extensions: Set<String> = ["jpg", "jpeg", "png", "gif", "webp", "heic", "heif", "avif", "bmp", "tif", "tiff"]
 
-    /// Longest edge kept for saved copies: the screen's native resolution,
-    /// at least 1600 and at most 2732 pixels (same rule as the web app).
-    @MainActor static var maxEdge: Int {
+    /// Longest edge of saved copies. The same on every device, so a copy made on a small
+    /// iPhone still looks right on an iPad or a Mac it syncs to.
+    static let copyEdge = 2732
+
+    /// Longest edge an image is decoded to for showing it: what this device's screen can show.
+    @MainActor static var displayEdge: Int {
         let b = UIScreen.main.nativeBounds
-        return min(2732, max(1600, Int(max(b.width, b.height))))
+        return min(6016, max(1600, Int(max(b.width, b.height))))
     }
 
     /// Lists every image in a folder and its subfolders, sorted by path the way

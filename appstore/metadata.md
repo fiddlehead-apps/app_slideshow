@@ -52,7 +52,7 @@ foto,bilderrahmen,ordner,bilder,vollbild,zufall,überblenden,galerie,präsentati
 ```
 Sola Diashow zeigt deine Fotos als ruhige, schöne Vollbild-Diashow.
 
-Wähl einen Ordner in der Dateien-App – iCloud Drive, „Auf meinem iPhone“ oder ein anderer Speicherort – und alle Bilder darin und in den Unterordnern laufen der Reihe nach ab. Oder such dir einzelne Fotos aus deiner Mediathek aus.
+Wähl einen Ordner in der Dateien-App – iCloud Drive, „Auf meinem iPhone“ oder ein anderer Speicherort – und alle Bilder darin und in den Unterordnern laufen der Reihe nach ab. Oder nimm ein ganzes Album aus der Fotos-App oder such dir einzelne Fotos aus deiner Mediathek aus.
 
 SO, WIE DU ES MAGST
 • Zeit pro Bild von 3 Sekunden bis 1 Minute.
@@ -63,8 +63,9 @@ SO, WIE DU ES MAGST
 
 DEINE DIASHOWS
 • Jede Diashow merkt sich ihre Einstellungen und bleibt in deiner Liste.
-• Die App speichert verkleinerte Kopien, danach braucht sie den Ordner nicht mehr.
-• Diashows lassen sich umbenennen, löschen oder verstecken.
+• Ordner und Alben laufen direkt aus Dateien und Fotos und zeigen immer den aktuellen Stand.
+• Auf Wunsch behält die App eine verkleinerte Kopie, dann läuft die Diashow auch ohne Ordner oder Album und offline.
+• Diashows lassen sich umbenennen, löschen oder ausblenden.
 
 DEINE BILDER BLEIBEN BEI DIR
 • Kein Konto, keine Werbung, kein Tracking.
@@ -98,7 +99,7 @@ photo,picture,frame,folder,fullscreen,shuffle,crossfade,gallery,presentation,ima
 ```
 Sola Slideshow shows your photos as a calm, beautiful full-screen slideshow.
 
-Choose a folder in the Files app – iCloud Drive, On My iPhone or any other location – and every image in it and its subfolders plays in order. Or pick individual photos from your library.
+Choose a folder in the Files app – iCloud Drive, On My iPhone or any other location – and every image in it and its subfolders plays in order. Or play a whole album from the Photos app, or pick individual photos from your library.
 
 THE WAY YOU LIKE IT
 • Time per image from 3 seconds to 1 minute.
@@ -109,7 +110,8 @@ THE WAY YOU LIKE IT
 
 YOUR SLIDESHOWS
 • Each slideshow remembers its settings and stays in your list.
-• The app keeps resized copies, so it no longer needs the folder afterwards.
+• Folders and albums play straight from Files and Photos and always show what is in them now.
+• If you like, the app keeps a resized copy, so the slideshow also plays without the folder or album, and offline.
 • Rename, delete or hide slideshows.
 
 YOUR PICTURES STAY WITH YOU
@@ -126,11 +128,11 @@ Anmeldedaten: keine (Haken bei „Anmeldung erforderlich“ weglassen). Kontakt:
 ```
 Keine Anmeldung nötig. „Fotos oder Dateien wählen“ antippen und ein paar Fotos aus der Mediathek wählen; die Diashow startet sofort. Mitte antippen blendet die Bedienelemente ein, das „?“ erklärt die Bedienung.
 
-Versteckte Diashows (dokumentierte Datenschutzfunktion): Eine Diashow in der Liste fünfmal schnell antippen versteckt sie; angezeigt werden sie, indem man in der Hilfe („?“) den Absatz „Privat“ fünfmal antippt und mit Face ID / Touch ID bzw. Gerätecode bestätigt.
+Ausgeblendete Diashows (Datenschutzfunktion, in der Hilfe beschrieben): Über das „…“-Menü einer Diashow wählt man „Ausblenden“ und bestätigt mit Face ID / Touch ID bzw. Gerätecode. Ausgeblendete Diashows öffnet die Zeile „Ausgeblendet“ unten auf der Startseite, ebenfalls nach Face ID / Touch ID bzw. Gerätecode – jedes Mal, auch wenn nichts ausgeblendet ist. Ohne Gerätecode erklärt ein Hinweis, dass einer nötig ist. Wer die App verlässt, schließt ausgeblendete Diashows.
 
 iCloud-Sync ist standardmäßig aus und wird in der Hilfe („?“) eingeschaltet.
 
-English: No sign-in needed. Tap "Pick photos or files", choose a few photos and the slideshow starts. Tap the center to show the controls; "?" explains everything. Hidden slideshows (a documented privacy feature): tapping a slideshow five times quickly hides it; to see hidden slideshows, open help ("?"), tap the "Private" paragraph five times and confirm with Face ID / Touch ID or the device passcode. iCloud sync is off by default.
+English: No sign-in needed. Tap "Pick photos or files", choose a few photos and the slideshow starts. Tap the center to show the controls; "?" explains everything. Hidden slideshows (a privacy feature described in help): choose Hide in a slideshow's "…" menu and confirm with Face ID / Touch ID or the device passcode. The "Hidden" row at the bottom of the start screen opens the hidden slideshows, also after Face ID / Touch ID or the passcode, every time, even when nothing is hidden. Without a device passcode an alert explains that one is needed. Leaving the app closes hidden slideshows. iCloud sync is off by default.
 ```
 
 ## Screenshots

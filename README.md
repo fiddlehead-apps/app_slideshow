@@ -1,189 +1,151 @@
-# Sola Slideshow (iOS, Mac)
+# Sola Slideshow Blueprint
 
-Auf Deutsch heißt die App **Sola Diashow**.
+## System Overview
 
-Native iOS-Version der Web-App [Folder Slideshow](../webapp_slideshow): spielt alle
-Bilder eines Ordners (oder ausgewählte Fotos) als Vollbild-Diashow ab. SwiftUI,
-keine Abhängigkeiten, iPhone, iPad und Mac, ab iOS 18, Deutsch und Englisch.
+Sola Slideshow (German name: Sola Diashow) is the native version of the Folder Slideshow
+web app (`../webapp_slideshow`). It plays every image of a folder, of an album in Photos,
+or of photos/files picked one by one as a full-screen slideshow. SwiftUI, no
+dependencies, iPhone, iPad and Mac (Mac Catalyst), iOS 18 and later, English and German.
 
-* Kein Server, kein Konto – die Bilder verlassen das Gerät nie, außer man schaltet den
-  iCloud-Sync ein (aus, solange man ihn nicht einschaltet; dann in die eigene private iCloud).
-* Gleiche Bedienung und gleiches Aussehen wie die Web-App.
+- No server and no account. Images never leave the device unless the user turns on
+  iCloud sync, which is off by default and goes to the user's own private CloudKit
+  database.
+- Folders and albums play straight from Files or Photos. A slideshow can keep downsized
+  copies on the device; picked single photos/files always do.
+- Every slideshow started lands in "Your slideshows" with its own settings. A slideshow's
+  "…" menu can hide it; hidden slideshows are under the "Hidden" row on the start screen.
+  Hiding and opening them ask for Face ID, Touch ID or the device passcode every time
+  (design: `docs/designs/visible-entry-hidden-slideshows.md`, shared rules:
+  `../sola-common/hidden-items.md`).
 
-## Was die App kann
-
-**Start:** *Choose folder* öffnet einen Ordner in Dateien (iCloud Drive, Auf meinem
-iPhone, …). Alle Bilder darin und in Unterordnern laufen in Namensreihenfolge
-(„img2“ vor „img10“), versteckte Dateien werden übersprungen. *Pick photos or
-files* fragt per Menü nach Fotos-Mediathek oder Dateien.
-
-**Abspielen:** Rechter/linker Rand antippen oder wischen = vor/zurück, Mitte =
-Bedienelemente ein/aus (blenden sich nach 3 s von selbst aus). Bildschirm bleibt
-an. Auf dem iPad mit Tastatur: ← → Leertaste Esc.
-
-**Einstellungen** (Regler-Knopf unten links): Zeit pro Bild (3 s – 1 min), Shuffle,
-Bildschirm füllen, Überblenden und – neu gegenüber der Web-App – ob der
-**Fortschrittsbalken** unten mitläuft. Jede Diashow merkt sich ihre Einstellungen;
-die zuletzt benutzten gelten als Vorgabe für neue.
-
-**Your slideshows:** Jede gestartete Diashow landet in der Liste, sortiert nach
-zuletzt gespielt. Wie in der Web-App werden verkleinerte Kopien
-(Bildschirmauflösung, max. 2732 px) gespeichert, danach braucht es den Ordner
-nicht mehr. Derselbe Ordner noch einmal gewählt ersetzt den alten Eintrag.
-Stift = umbenennen, Papierkorb = zweimal tippen zum Löschen.
-
-**Hilfe:** Das „?“ oben rechts erklärt kurz die Bedienung.
-
-## iCloud-Sync
-
-Standardmäßig aus. Eingeschaltet wird er in der Hilfe („?“) unter *iCloud*. Dann gehen über
-die private CloudKit-Datenbank des Nutzers (CKSyncEngine, eine Record-Zone „Slideshows“):
-
-* jede Diashow (Name, Ordner, Dateinamen, Einstellungen, versteckt, zuletzt gespielt),
-* jede gespeicherte Kopie als eigener Record mit Asset,
-* die Vorgaben für neue Diashows.
-
-Inhalte liegen in `encryptedValues` bzw. als Assets, also verschlüsselt. Vorschaubilder,
-Größen und wie viele Bilder schon da sind, rechnet jedes Gerät selbst aus; solange Bilder
-noch kommen, steht in der Liste „Wird aus iCloud geladen: 12 von 80“. Hochgeladen wird eine
-Diashow erst, wenn alle Kopien fertig sind. Konflikte: die neuere Seite gewinnt (Details
-über `modified`, Bilder über `content`).
-
-Ausschalten fragt, ob die Daten in iCloud bleiben oder gelöscht werden; auf dem Gerät bleibt
-alles. Abmelden, Account-Wechsel oder in iCloud gelöschte Daten schalten den Sync ebenfalls
-aus, ohne lokal etwas zu löschen.
-
-## Versteckte Diashows
-
-* **Verstecken:** Eine Diashow in *Your slideshows* **fünfmal schnell antippen**
-  → Rückfrage → sie verschwindet aus der Liste. (Ein einzelner Tipp startet sie
-  wie gewohnt, mit 0,3 s Verzögerung, weil die App erst auf weitere Tipps wartet.)
-* **Ansehen:** In der Hilfe den Absatz **„Private“** fünfmal antippen → Face ID
-  (Fallback: Gerätecode) → Liste der versteckten Diashows. Dort lassen sie sich
-  abspielen, umbenennen, löschen oder per Auge-Symbol zurückholen.
-* Verlässt man die App, wird die Hilfe geschlossen; danach ist wieder Face ID
-  nötig. Läuft gerade eine versteckte Diashow, zeigt der App-Umschalter nur Schwarz.
-* Ohne eingerichteten Gerätecode passiert beim fünften Tipp nichts.
-
-## Sprachen
-
-Englisch (Ausgangssprache) und Deutsch. Die App folgt der Sprache des Geräts.
-
-* Alle Oberflächentexte stehen in `SolaSlideshow/Localizable.xcstrings`, der
-  Face-ID-Hinweis in `SolaSlideshow/InfoPlist.xcstrings` (String Catalogs). Jeder
-  Eintrag hat einen Kommentar mit Kontext für Übersetzer.
-* Der englische Text ist zugleich der Schlüssel. Pluralformen („1 image /
-  8 images“) laufen über Plural-Varianten im Catalog, nicht über `if` im Code.
-* Neue Texte im Code immer als Literal in `Text`/`Button`/`Label` schreiben
-  oder über `String(localized:)` erzeugen, nie als zusammengesetzten `String`.
-  Xcode übernimmt sie beim Bauen automatisch in den Catalog.
-
-**Weitere Sprache hinzufügen:** In Xcode *Project › Info › Localizations › +*,
-dann im Catalog übersetzen. Oder für Übersetzer eine XLIFF-Datei erzeugen und
-die fertige wieder einspielen:
-
-```bash
-xcodebuild -exportLocalizations -project SolaSlideshow.xcodeproj -scheme SolaSlideshow -localizationPath /tmp/slideshow-loc -exportLanguage fr -derivedDataPath /tmp/slideshow-build
+```text
+SolaSlideshowApp ─ RootView (one per window)
+   ├─ StartView / ShowRow / HelpView ──┐
+   └─ PlayerView ─ Player ─────────────┤
+                                       ▼
+                               Library.shared ── CopyQueue
+                         ┌──────────┼──────────────┐
+                    Images/Bookmark  PhotoAlbums   CloudSync (CKSyncEngine, opt-in)
+                    (Files, ImageIO) (PhotoKit)    private DB, zone "Slideshows"
+                         │
+              Application Support/Slideshows/ (library.json, <id>/NNNNNN.img, thumb.jpg)
 ```
 
-```bash
-xcodebuild -importLocalizations -project SolaSlideshow.xcodeproj -localizationPath /tmp/slideshow-loc/fr.xcloc
-```
+## Local Interface & Invariants
 
-Im Simulator eine Sprache erzwingen, ohne das Gerät umzustellen: in Xcode unter
-*Scheme › Run › Options › App Language*.
+`build.sh` builds, installs and checks the app (`./build.sh --help` prints the usage):
 
-## Bauen
-
-```bash
-open SolaSlideshow.xcodeproj
-```
-
-Team und Bundle-ID (`eu.fiddlehead.sola.slideshow`) kommen aus `Config/Config.xcconfig`,
-nicht aus dem Projekt. Ein anderes Team setzt man als `SOLA_TEAM` in
-`../sola-local.xcconfig` (siehe *iCloud*). Für den Simulator geht es auch ohne Team:
-
-```bash
-xcodebuild -project SolaSlideshow.xcodeproj -scheme SolaSlideshow -destination 'platform=iOS Simulator,name=iPhone 17' -derivedDataPath /tmp/slideshow-build build
-```
-
-`-derivedDataPath` außerhalb von `~/Documents` halten: iCloud hängt dort
-Finder-Attribute an, an denen die Code-Signatur scheitert.
-
-### Aufs eigene iPhone ohne bezahlten Developer-Account
-
-Das Projekt ist mit dem kostenlosen Personal Team (`Z4Z62632W2`) signiert. So
-signierte Apps laufen **7 Tage**, danach einfach neu bauen und installieren –
-die gespeicherten Diashows bleiben erhalten. iPhone per Kabel anschließen,
-entsperren, dann:
-
-```bash
-xcodebuild -project SolaSlideshow.xcodeproj -scheme SolaSlideshow -configuration Release -destination 'id=00008150-000655C92E20401C' -derivedDataPath /tmp/slideshow-device -allowProvisioningUpdates build
-```
-
-```bash
-xcrun devicectl device install app --device 00008150-000655C92E20401C "/tmp/slideshow-device/Build/Products/Release-iphoneos/Sola Slideshow.app"
-```
-
-Beim allerersten Mal auf dem iPhone dem Profil vertrauen: *Einstellungen ›
-Allgemein › VPN & Geräteverwaltung › Apple-ID › Vertrauen*. Der Entwicklermodus
-(*Datenschutz & Sicherheit › Entwicklermodus*) muss an sein.
-
-### iCloud
-
-iCloud-Sync braucht ein bezahltes Developer-Team; das Personal Team kann iCloud und Push
-nicht signieren. Deshalb ist es ein Build-Schalter in `Config/Config.xcconfig`:
-`SOLA_ICLOUD = NO` (Standard) baut ohne iCloud-Entitlements, der Schalter in der App sagt
-dann, dass dieser Build nicht synchronisiert. Mit dem fiddlehead-Team neben den Repos eine
-`sola-local.xcconfig` anlegen (gilt für alle Sola-Apps, auch in Xcode):
-
-```
-SOLA_TEAM = <Team-ID>
-SOLA_ICLOUD = YES
-```
-
-oder einmalig `../build-sola-apps.sh --icloud`. Vor TestFlight/App Store im CloudKit
-Dashboard das Schema nach Production deployen.
-
-### Auf dem Mac (Mac Catalyst)
-
-Dasselbe Target baut auch eine echte Mac-App. Sie ist lokal signiert
-(„Sign to Run Locally“), braucht also keinen Account und läuft ohne
-7-Tage-Grenze – allerdings nur auf dem Mac, auf dem sie gebaut wurde.
-
-```bash
-xcodebuild -project SolaSlideshow.xcodeproj -scheme SolaSlideshow -configuration Release -destination 'platform=macOS,variant=Mac Catalyst' -derivedDataPath /tmp/slideshow-mac build
-```
-
-```bash
-ditto "/tmp/slideshow-mac/Build/Products/Release-maccatalyst/Sola Slideshow.app" ~/Applications/"Sola Slideshow.app"
-```
-
-Auf dem Mac liegen die Daten unter
-`~/Library/Application Support/eu.fiddlehead.sola.slideshow/Slideshows` (Diashows aus
-Builds mit der alten Bundle-ID `org.christophschneider.slideshow` zieht die App beim
-ersten Start dorthin um).
-Statt Face ID fragt das Versteck nach Touch ID bzw. dem Mac-Passwort. Pfeiltasten,
-Leertaste und Esc steuern die Diashow, Vollbild über den grünen Fensterknopf.
-
-App-Icon neu erzeugen (gleiches Motiv wie die Web-App, braucht Pillow):
-
-```bash
-python3 tools/make_icon.py
-```
-
-## Aufbau
-
-| Datei | Inhalt |
+| Call | Does |
 | --- | --- |
-| `SolaSlideshowApp.swift` | Einstieg, Auswahl von Ordner/Dateien/Fotos, Zusammenspiel der Bildschirme |
-| `StartView.swift` | Startseite mit Liste, Warte-Hinweis, Verstecken-Rückfrage |
-| `ShowRow.swift` | Listeneintrag, Mehrfach-Tipp-Erkennung |
-| `PlayerView.swift` / `Player.swift` | Diashow: Anzeige, Gesten, Takt, Vorladen, Einstellungsblatt |
-| `Library.swift` | Gespeicherte Diashows (`Application Support/Slideshows`), Kopieren im Hintergrund, Records für iCloud |
-| `CloudSync.swift` / `CloudSyncToggle.swift` | iCloud-Sync (CKSyncEngine), Schalter mit Status; gleiche Dateien wie in Sola Birthdays |
-| `Images.swift` | Ordner durchsuchen, iCloud-Dateien laden, verkleinern (ImageIO) |
-| `HelpView.swift` | Hilfe, Face-ID-Entsperren, versteckte Diashows |
-| `Models.swift` / `Theme.swift` | Datenmodell, Farben wie in der Web-App |
-| `Localizable.xcstrings` / `InfoPlist.xcstrings` | Texte auf Englisch und Deutsch |
-| `Config/` | `Config.xcconfig` (Bundle-ID, Team, iCloud-Schalter), Info.plist, iCloud-Entitlements |
+| `./build.sh` | Release build for the iPhone and install it, plus the Mac app into `~/Applications` |
+| `./build.sh --no-mac` | iPhone only |
+| `./build.sh --no-install` | build without installing |
+| `./build.sh --install-only` | install the last build (excludes `--no-install`) |
+| `./build.sh --sim` | Debug build for the iOS simulator, no signing |
+| `./build.sh --test` | unit tests on an iPhone simulator of the newest installed iOS |
+| `./build.sh --mac-check` | Debug build for Mac Catalyst, no signing |
+| `./build.sh --icloud` | adds `SOLA_ICLOUD=YES` (needs a paid team) |
+| `./build.sh --testflight` | archives with iCloud and uploads to App Store Connect: the iPhone/iPad app, and the Mac app unless `--no-mac` |
+
+- Environment: `DEVICE_ID` (default: the one paired physical iPhone; fails if there are
+  none or several), `TEAM_ID` (passed as `SOLA_TEAM`), `BUILD_DIR` (default
+  `/tmp/sola-build`, shared with `../build-sola-apps.sh`), `BUILD_NUMBER` for
+  `--testflight` (default: date and time as `YYYYMMDDHHMM`, so each upload is higher).
+- `--testflight` signs automatically with `-allowProvisioningUpdates`; Xcode creates the
+  distribution certificate and profile if needed, so the team's account must be signed in
+  to Xcode. Both platforms share the app record and the build number. The export options
+  are written to `$BUILD_DIR/slideshow-export-options.plist` (`[build.sh:testflight_upload]`).
+- Builds and logs stay outside `~/Documents`: iCloud Drive adds file attributes there that
+  break code signing (`[build.sh:OUT]`).
+- Each step logs to `$BUILD_DIR/slideshow-*.log` and prints only errors; the exit code is
+  1 if any step failed, 2 for bad arguments (`[build.sh:step]`).
+- `--test` prints how many tests passed and fails when the log shows no test results, so a
+  green run cannot mean "found no tests" (`[build.sh:test]`).
+- If signing hits the Personal Team limit of 10 new App IDs per 7 days, the script says so
+  (`[build.sh:step]`).
+
+### Building and running
+
+- `Config/Config.xcconfig` sets the bundle ID prefix (`eu.fiddlehead.sola`, app ID
+  `eu.fiddlehead.sola.slideshow`), the team (`SOLA_TEAM = Z4Z62632W2`, a paid individual
+  membership) and `SOLA_ICLOUD = NO`. Local overrides go into `sola-local.xcconfig` next to
+  the repos (not in git), which every Sola app reads, for example:
+
+  ```text
+  SOLA_TEAM = <team ID>
+  SOLA_ICLOUD = YES
+  ```
+
+- Apps signed with a free Personal Team (for your own copy) run for 7 days; then build
+  and install again (saved slideshows stay). On the iPhone, trust the profile once
+  (*Settings › General › VPN & Device Management*) and turn on *Developer Mode*.
+- iCloud sync needs a paid team: the Personal Team cannot sign iCloud and push. With
+  `SOLA_ICLOUD = NO` the app builds without iCloud entitlements and its iCloud switch says
+  that this build does not sync. Before TestFlight or the App Store, deploy the CloudKit
+  schema to Production in the CloudKit Console. The Development schema only exists once a
+  development-signed build (`./build.sh --icloud`) has synced: turn on sync and save a copy
+  of a *folder* slideshow, so `Defaults`, `Show` (including `folder`) and `Image` are created
+  with all their fields. Deploy again whenever a record gains a field.
+- The Mac app is the same target. Without iCloud it is signed to run locally (no account,
+  no 7-day limit, only on the Mac that built it). It runs in the App Sandbox: it may open
+  what the user picks, keep folder bookmarks and read the Photos library; only the iCloud
+  build may use the network (`Config/SolaSlideshow-Mac*.entitlements`). User-selected
+  files need `com.apple.security.files.user-selected.read-write` even though the app only
+  reads: with the read-only entitlement the Mac Catalyst document picker can't pass the
+  pick on, and choosing a folder does nothing. Its data lives in
+  `~/Library/Containers/eu.fiddlehead.sola.slideshow/Data/Library/Application Support/eu.fiddlehead.sola.slideshow/Slideshows`.
+- Translations: export or import XLIFF with `xcodebuild -exportLocalizations` /
+  `-importLocalizations` on `SolaSlideshow.xcodeproj`, or add a language under *Project ›
+  Info › Localizations* and translate in the string catalog.
+- App icon: `python3 tools/make_icon.py` (needs Pillow).
+
+## Subdirectories & System Boundaries
+
+- SolaSlideshow: [./SolaSlideshow/README.md](./SolaSlideshow/README.md) – the app:
+  screens, player, `Library` (list, copies, copy queue), sources (Files, Photos), iCloud
+  sync, string catalogs.
+- tools: [./tools/README.md](./tools/README.md) – `make_icon.py`, regenerates the 1024 px
+  app icon.
+- SolaSlideshowTests – unit tests (Swift Testing): decoding of old lists (`Models`),
+  `Show.merged`, `CopyQueue`, `Library.match`, `Unlock.outcome`, `Timeout.run`. No contract file (tests only).
+- Config – `Config.xcconfig` (bundle ID, team, iCloud switch), `SolaSlideshow-Info.plist`
+  (`SolaCloudKitContainer`), entitlements for iCloud and the Mac sandbox. No source code.
+  `SolaSlideshow-Info.plist` always declares `UIBackgroundModes = remote-notification`,
+  also in builds without iCloud.
+- appstore – App Store `metadata.md` and screenshots (`de`, `en`). No source code.
+- SolaSlideshow.xcodeproj – project and the shared `SolaSlideshow` scheme.
+- `.github/workflows/build.yml` – on every push that touches the app: `./build.sh --sim`,
+  `--test` and `--mac-check` on a `macos-26` runner; nothing is signed or uploaded.
+
+## Global Invariants
+
+- Apple frameworks only; Swift 6 with main-actor default isolation (`project.pbxproj`).
+- iCloud is off unless both the build (`SOLA_ICLOUD = YES`) and the user turn it on. Only
+  slideshows with a copy sync; folder bookmarks, paths and album IDs stay on the device.
+- Copies are the same on every device (longest edge 2732 px) and are excluded from device
+  and iCloud backups; iCloud sync is the way to move them to another device.
+- `library.json` is backed up at every start. If neither it nor the backup can be read,
+  nothing is written while the device is locked; afterwards the unreadable file is kept as
+  `library.damaged.json`.
+- Hiding a slideshow and opening the hidden list ask for Face ID/Touch ID or the device
+  passcode every time; there are no secret gestures. Going to the background closes the
+  hidden list and a hidden slideshow that is playing (on the Mac: minimizing or hiding,
+  not switching apps). On iPhone and iPad hidden content is covered in the app switcher.
+  Messages outside the hidden list never show a hidden slideshow's name.
+- English is the source language; every UI string goes through the string catalogs.
+
+## Global Side Effects
+
+- Application Support `Slideshows/` folder (list, copies, thumbnails, sync state).
+- `UserDefaults`: `settings-v1`, `settings-modified`.
+- Files and Photos access chosen by the user; Photos asks for full-library read access for
+  albums (`NSPhotoLibraryUsageDescription`).
+- CloudKit private database, zone `Slideshows`, when sync is on.
+- `build.sh`: writes to `$BUILD_DIR`, installs to the paired iPhone and to
+  `~/Applications`.
+- `tools/make_icon.py`: overwrites the app icon PNG.
+
+## System Verification
+
+- Run: `./build.sh --test`
+- Also: `./build.sh --sim` and `./build.sh --mac-check` (the same three steps as CI).

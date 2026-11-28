@@ -1,6 +1,47 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%lld albums" : {
+      "comment" : "Number of albums in a folder of albums in Photos",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Album"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Alben"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld album"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld albums"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld images" : {
       "comment" : "Number of images in a saved slideshow",
       "localizations" : {
@@ -42,6 +83,28 @@
         }
       }
     },
+    "%lld images take roughly %@ on this device and in your iCloud." : {
+      "comment" : "Warning before a big copy when iCloud sync is on; %@ is a size like 2.4 GB",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Bilder belegen ungefähr %@ auf diesem Gerät und in deiner iCloud."
+          }
+        }
+      }
+    },
+    "%lld images take roughly %@ on this device." : {
+      "comment" : "Warning before a big copy; %@ is a size like 2.4 GB",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Bilder belegen ungefähr %@ auf diesem Gerät."
+          }
+        }
+      }
+    },
     "%lld min" : {
       "comment" : "Minutes per image",
       "localizations" : {
@@ -64,12 +127,13 @@
         }
       }
     },
-    "%lld of %lld saved. Choose the folder again to finish." : {
+    "%lld of %lld images from “%@” couldn’t be read and were left out of the copy." : {
+      "comment" : "First number: images that failed, second: all images, %@: slideshow name",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld von %lld gespeichert. Wähle den Ordner noch einmal, um den Rest zu speichern."
+            "value" : "%lld von %lld Bildern aus „%@“ ließen sich nicht lesen und fehlen in der Kopie."
           }
         }
       }
@@ -96,6 +160,17 @@
         }
       }
     },
+    "Asks for Face ID, Touch ID or your passcode." : {
+      "comment" : "VoiceOver hint of the Hidden row on the start screen",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fragt nach Face ID, Touch ID oder deinem Code."
+          }
+        }
+      }
+    },
     "Cancel" : {
       "localizations" : {
         "de" : {
@@ -112,6 +187,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wähle in den Einstellungen ein anderes Bildformat."
+          }
+        }
+      }
+    },
+    "Choose album" : {
+      "comment" : "Button that opens the list of albums in Photos",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Album wählen"
+          }
+        }
+      }
+    },
+    "Choose an album" : {
+      "comment" : "Title of the list of albums in Photos",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Album wählen"
+          }
+        }
+      }
+    },
+    "Choose another album" : {
+      "comment" : "Button in the slideshow settings: pick a different album in Photos",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anderes Album wählen"
           }
         }
       }
@@ -147,13 +255,24 @@
         }
       }
     },
-    "Confirm delete %@" : {
-      "comment" : "Accessibility label of the red Delete button; %@ is the slideshow name",
+    "Copies" : {
+      "comment" : "Help heading",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ wirklich löschen"
+            "value" : "Kopien"
+          }
+        }
+      }
+    },
+    "Copy on this device: %@" : {
+      "comment" : "Below a slideshow in the list; %@ is a size like 86 MB",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopie auf diesem Gerät: %@"
           }
         }
       }
@@ -190,7 +309,7 @@
       }
     },
     "Delete" : {
-      "comment" : "Context menu item and the red confirm button that replaces the bin",
+      "comment" : "Menu item that deletes a slideshow (asks first)",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -200,13 +319,68 @@
         }
       }
     },
-    "Delete %@" : {
-      "comment" : "Accessibility label of the bin button; %@ is the slideshow name",
+    "Delete copy" : {
+      "comment" : "Button next to the size of a slideshow’s copy, and confirm button",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ löschen"
+            "value" : "Kopie löschen"
+          }
+        }
+      }
+    },
+    "Delete slideshow" : {
+      "comment" : "Confirm button when deleting the copy deletes the whole slideshow",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diashow löschen"
+          }
+        }
+      }
+    },
+    "Delete the copy of %@" : {
+      "comment" : "Accessibility label of the “Delete copy” button; %@ is the slideshow name",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopie von %@ löschen"
+          }
+        }
+      }
+    },
+    "Delete the copy of “%@”?" : {
+      "comment" : "Question before a slideshow’s copy is deleted; %@ is the slideshow name",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopie von „%@“ löschen?"
+          }
+        }
+      }
+    },
+    "Delete the copy?" : {
+      "comment" : "Question in the slideshow settings before the copy is deleted",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopie löschen?"
+          }
+        }
+      }
+    },
+    "Delete “%@”?" : {
+      "comment" : "Question before a slideshow that only exists as its copy is deleted; %@ is the slideshow name",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ löschen?"
           }
         }
       }
@@ -222,12 +396,13 @@
         }
       }
     },
-    "Every slideshow you start appears on the start screen and plays again with one tap. For that the app keeps copies of the images at screen size, so the folder is not needed anymore. Choosing the same folder again updates its slideshow instead of adding a second one. Use the pencil to rename a slideshow and the bin to delete it." : {
+    "Every slideshow you start appears on the start screen and plays again with one tap. A folder or an album plays straight from Files or Photos, so it always shows what is in there now. Choosing the same folder or album again opens its slideshow instead of adding a second one, unless that slideshow is hidden. Tap **…** next to a slideshow to rename, hide or delete it." : {
+      "comment" : "Help text",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jede Diashow, die du startest, erscheint auf der Startseite und läuft mit einem Tipp wieder an. Dafür behält die App Kopien der Bilder in Bildschirmgröße, der Ordner wird also nicht mehr gebraucht. Wählst du denselben Ordner noch einmal, wird seine Diashow aktualisiert, statt eine zweite anzulegen. Mit dem Stift benennst du eine Diashow um, mit dem Papierkorb löschst du sie."
+            "value" : "Jede Diashow, die du startest, erscheint auf der Startseite und läuft mit einem Tipp wieder an. Ein Ordner oder ein Album wird direkt aus Dateien bzw. Fotos abgespielt und zeigt deshalb immer, was gerade darin ist. Wählst du denselben Ordner oder dasselbe Album noch einmal, öffnet sich seine Diashow, statt eine zweite anzulegen – außer diese Diashow ist ausgeblendet. Tippe neben einer Diashow auf **…**, um sie umzubenennen, auszublenden oder zu löschen."
           }
         }
       }
@@ -276,24 +451,57 @@
         }
       }
     },
-    "Hidden slideshows" : {
-      "comment" : "Title of the list behind Face ID",
+    "Hidden" : {
+      "comment" : "Row on the start screen that opens the hidden slideshows",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Versteckte Diashows"
+            "value" : "Ausgeblendet"
           }
         }
       }
     },
-    "Hide this slideshow?" : {
-      "comment" : "Title of the dialog after tapping a slideshow five times",
+    "Hidden slideshows" : {
+      "comment" : "Title of the hidden list, Help heading, and VoiceOver label of the Hidden row",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Diashow verstecken?"
+            "value" : "Ausgeblendete Diashows"
+          }
+        }
+      }
+    },
+    "Hidden slideshows need a passcode" : {
+      "comment" : "Title of the alert shown when the device has no passcode",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgeblendete Diashows brauchen einen Code"
+          }
+        }
+      }
+    },
+    "Hide" : {
+      "comment" : "Menu item: moves the slideshow to Hidden after Face ID, Touch ID or the passcode",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausblenden"
+          }
+        }
+      }
+    },
+    "Hide a slideshow" : {
+      "comment" : "Reason shown in the Face ID / Touch ID prompt",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Diashow ausblenden"
           }
         }
       }
@@ -331,12 +539,35 @@
         }
       }
     },
-    "It disappears from this list and only shows up in the hidden slideshows." : {
+    "It is also removed from iCloud and from your other devices." : {
+      "comment" : "Explains what deleting the copy does when the slideshow is synced",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sie verschwindet aus dieser Liste und ist nur noch bei den versteckten Diashows zu sehen."
+            "value" : "Sie wird auch aus iCloud und von deinen anderen Geräten entfernt."
+          }
+        }
+      }
+    },
+    "Its copy on this device is deleted too." : {
+      "comment" : "Explains what deleting a slideshow does",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ihre Kopie auf diesem Gerät wird ebenfalls gelöscht."
+          }
+        }
+      }
+    },
+    "Keep a copy on this device" : {
+      "comment" : "Switch in the settings of a slideshow that plays from a folder or an album",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopie auf diesem Gerät behalten"
           }
         }
       }
@@ -363,12 +594,133 @@
         }
       }
     },
+    "Library" : {
+      "comment" : "Section in the album list: Recents and Favorites",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mediathek"
+          }
+        }
+      }
+    },
+    "Made on %@" : {
+      "comment" : "When a slideshow’s copy was made; %@ is a date like “3 Nov 2026”",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angelegt am %@"
+          }
+        }
+      }
+    },
+    "Make a copy" : {
+      "comment" : "Confirm button",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopie anlegen"
+          }
+        }
+      }
+    },
+    "Make a copy of all images?" : {
+      "comment" : "Question before a copy of a very big folder or album is made",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Bilder kopieren?"
+          }
+        }
+      }
+    },
+    "Make an album in the Photos app and it shows up here." : {
+      "comment" : "Album list is empty",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lege in der Fotos-App ein Album an, dann erscheint es hier."
+          }
+        }
+      }
+    },
+    "Media types" : {
+      "comment" : "Section in the album list: Selfies, Portrait, Panoramas, Screenshots, …",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medienarten"
+          }
+        }
+      }
+    },
     "Minutes" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minuten"
+          }
+        }
+      }
+    },
+    "More actions for %@" : {
+      "comment" : "Accessibility label of the … menu button of a slideshow; %@ is the slideshow name",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weitere Aktionen für „%@“"
+          }
+        }
+      }
+    },
+    "My albums" : {
+      "comment" : "Section in the album list: albums the user made in Photos",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meine Alben"
+          }
+        }
+      }
+    },
+    "No albums with photos" : {
+      "comment" : "Album list is empty",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Alben mit Fotos"
+          }
+        }
+      }
+    },
+    "No copy of “%@” could be made: none of its images could be read." : {
+      "comment" : "%@ is the slideshow name",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von „%@“ konnte keine Kopie angelegt werden: Keines der Bilder ließ sich lesen."
+          }
+        }
+      }
+    },
+    "No hidden slideshows. To hide one, choose Hide in its … menu." : {
+      "comment" : "Empty list of hidden slideshows",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine ausgeblendeten Diashows. Wähle im …-Menü einer Diashow „Ausblenden“."
           }
         }
       }
@@ -391,6 +743,159 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In dieser Diashow gibt es keine Bilder im Hochformat."
+          }
+        }
+      }
+    },
+    "None of the images from “%@” could be read, so there is no slideshow." : {
+      "comment" : "%@ is the slideshow name",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keines der Bilder aus „%@“ ließ sich lesen, deshalb gibt es keine Diashow."
+          }
+        }
+      }
+    },
+    "None of this slideshow’s images are on this device yet." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von dieser Diashow ist noch kein Bild auf diesem Gerät."
+          }
+        }
+      }
+    },
+    "Off unless you turn it on. Then the slideshows that have a copy, and the settings for new slideshows, sync through your private iCloud database to your devices with the same Apple Account. A slideshow without a copy stays on the device that has its folder or album. The copies count toward your iCloud storage." : {
+      "comment" : "Help text",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus, solange du es nicht einschaltest. Dann werden die Diashows mit Kopie und die Einstellungen für neue Diashows über deine private iCloud-Datenbank mit deinen Geräten mit demselben Apple Account synchronisiert. Eine Diashow ohne Kopie bleibt auf dem Gerät, das ihren Ordner oder ihr Album hat. Die Kopien zählen zu deinem iCloud-Speicher."
+          }
+        }
+      }
+    },
+    "OK" : {
+      "comment" : "Button that closes an alert",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
+    "Only %lld of %lld images were saved." : {
+      "comment" : "Status of a slideshow of single photos or files whose copying was interrupted",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur %lld von %lld Bildern wurden gespeichert."
+          }
+        }
+      }
+    },
+    "Only the slideshow goes. The album in Photos stays as it is." : {
+      "comment" : "Explains what deleting a slideshow does",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur die Diashow wird gelöscht. Das Album in Fotos bleibt, wie es ist."
+          }
+        }
+      }
+    },
+    "Only the slideshow goes. The folder in Files stays as it is." : {
+      "comment" : "Explains what deleting a slideshow does",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur die Diashow wird gelöscht. Der Ordner in Dateien bleibt, wie er ist."
+          }
+        }
+      }
+    },
+    "Open Settings" : {
+      "comment" : "Opens the app’s page in the Settings app",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen öffnen"
+          }
+        }
+      }
+    },
+    "Opening your album…" : {
+      "comment" : "Shown while the picked album is read",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Album wird geöffnet …"
+          }
+        }
+      }
+    },
+    "Photos that are only in iCloud are downloaded while the slideshow plays." : {
+      "comment" : "Shown while the picked album is read",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos, die nur in iCloud liegen, werden geladen, während die Diashow läuft."
+          }
+        }
+      }
+    },
+    "Pick a folder in Files or an album in Photos and every image in it plays full screen." : {
+      "comment" : "Start screen intro below the headline",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle einen Ordner in Dateien oder ein Album in Fotos, und alle Bilder darin laufen im Vollbild."
+          }
+        }
+      }
+    },
+    "Plays without the folder or album, also offline" : {
+      "comment" : "Below the switch “Keep a copy on this device”",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läuft ohne den Ordner oder das Album, auch offline"
+          }
+        }
+      }
+    },
+    "Plays without the folder or album, also offline, and syncs with iCloud" : {
+      "comment" : "Below the switch “Keep a copy on this device” when iCloud sync is on",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läuft ohne den Ordner oder das Album, auch offline, und wird mit iCloud synchronisiert"
+          }
+        }
+      }
+    },
+    "Plays without the folder or album, also offline. Uses %@." : {
+      "comment" : "Below the switch “Keep a copy on this device”; %@ is a size like 86 MB",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läuft ohne den Ordner oder das Album, auch offline. Belegt %@."
           }
         }
       }
@@ -427,66 +932,12 @@
         }
       }
     },
-    "Sola Slideshow plays every image in a folder – or photos you pick – full screen." : {
-      "comment" : "“Sola Slideshow” is the app name (German: “Sola Diashow”)",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sola Diashow zeigt alle Bilder eines Ordners – oder Fotos, die du auswählst – im Vollbild."
-          }
-        }
-      }
-    },
-    "Move “%@” to hidden" : {
-      "comment" : "Confirm button; %@ is the slideshow name",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„%@“ verstecken"
-          }
-        }
-      }
-    },
-    "Move %@ back to Your slideshows" : {
-      "comment" : "Accessibility label of the eye button in the hidden list; %@ is the slideshow name",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ zurück zu „Deine Diashows“"
-          }
-        }
-      }
-    },
-    "Move to Your slideshows" : {
-      "comment" : "Context menu item in the hidden list",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zurück zu „Deine Diashows“"
-          }
-        }
-      }
-    },
     "Next image" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nächstes Bild"
-          }
-        }
-      }
-    },
-    "No hidden slideshows yet. Tap a slideshow on the start screen five times to hide it." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noch keine versteckten Diashows. Tippe auf der Startseite fünfmal auf eine Diashow, um sie zu verstecken."
           }
         }
       }
@@ -507,26 +958,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Keines dieser Bilder lässt sich auf diesem Gerät öffnen."
-          }
-        }
-      }
-    },
-    "Not saved yet. Choose the folder again." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noch nicht gespeichert. Wähle den Ordner noch einmal."
-          }
-        }
-      }
-    },
-    "Nothing from this slideshow is saved yet. Choose the folder again to save it." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Von dieser Diashow ist noch nichts gespeichert. Wähle den Ordner noch einmal, um sie zu speichern."
           }
         }
       }
@@ -574,17 +1005,6 @@
         }
       }
     },
-    "Pick a folder in Files and every image in it plays full screen." : {
-      "comment" : "Start screen intro below the headline",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wähle einen Ordner in Dateien, und alle Bilder darin laufen im Vollbild."
-          }
-        }
-      }
-    },
     "Pick photos or files" : {
       "comment" : "Button with a menu: pick single images from Photos or Files",
       "localizations" : {
@@ -617,7 +1037,7 @@
       }
     },
     "Private" : {
-      "comment" : "Help heading. Tapping its paragraph five times opens the hidden slideshows, so keep it a short, ordinary heading",
+      "comment" : "Help heading",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -639,23 +1059,12 @@
       }
     },
     "Rename" : {
-      "comment" : "Context menu item",
+      "comment" : "Menu item",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Umbenennen"
-          }
-        }
-      }
-    },
-    "Rename %@" : {
-      "comment" : "Accessibility label of the pencil button; %@ is the slideshow name",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ umbenennen"
           }
         }
       }
@@ -713,6 +1122,17 @@
         }
       }
     },
+    "Set a passcode in Settings to hide slideshows or see hidden ones. Slideshows hidden earlier, or on your other devices, show up again once a passcode is set." : {
+      "comment" : "Message of the alert shown when the device has no passcode",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lege in den Einstellungen einen Code fest, um Diashows auszublenden oder ausgeblendete anzusehen. Diashows, die du früher oder auf deinen anderen Geräten ausgeblendet hast, erscheinen wieder, sobald ein Code festgelegt ist."
+          }
+        }
+      }
+    },
     "Settings" : {
       "comment" : "Player settings button, sheet title and help heading",
       "localizations" : {
@@ -720,6 +1140,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Einstellungen"
+          }
+        }
+      }
+    },
+    "Shared albums" : {
+      "comment" : "Section in the album list: shared iCloud albums",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geteilte Alben"
           }
         }
       }
@@ -741,7 +1172,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Versteckte Diashows anzeigen"
+            "value" : "Ausgeblendete Diashows anzeigen"
           }
         }
       }
@@ -779,6 +1210,17 @@
         }
       }
     },
+    "Slideshow hidden. Find it under Hidden." : {
+      "comment" : "Message on the start screen after hiding a slideshow",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diashow ausgeblendet. Du findest sie unter „Ausgeblendet“."
+          }
+        }
+      }
+    },
     "Slideshow name" : {
       "comment" : "Placeholder of the rename text field",
       "localizations" : {
@@ -786,6 +1228,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Name der Diashow"
+          }
+        }
+      }
+    },
+    "Sola Slideshow can only see the photos you selected, so albums don’t show up. To choose an album, allow access to all photos." : {
+      "comment" : "Shown above the album list when the app has limited access to Photos. “Sola Slideshow” is the app name (German: “Sola Diashow”)",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sola Diashow sieht nur die Fotos, die du ausgewählt hast, deshalb erscheinen keine Alben. Um ein Album zu wählen, erlaube den Zugriff auf alle Fotos."
+          }
+        }
+      }
+    },
+    "Sola Slideshow has no access to your photos. To choose an album, allow access to all photos in the Settings app under Apps › Sola Slideshow › Photos." : {
+      "comment" : "iPhone and iPad. “Sola Slideshow” is the app name (German: “Sola Diashow”)",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sola Diashow hat keinen Zugriff auf deine Fotos. Um ein Album zu wählen, erlaube in der Einstellungen-App unter Apps › Sola Diashow › Fotos den Zugriff auf alle Fotos."
+          }
+        }
+      }
+    },
+    "Sola Slideshow has no access to your photos. To choose an album, turn on Sola Slideshow in System Settings › Privacy & Security › Photos." : {
+      "comment" : "Mac only. “Sola Slideshow” is the app name (German: “Sola Diashow”)",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sola Diashow hat keinen Zugriff auf deine Fotos. Um ein Album zu wählen, schalte Sola Diashow in den Systemeinstellungen unter Datenschutz & Sicherheit › Fotos ein."
+          }
+        }
+      }
+    },
+    "Sola Slideshow plays every image in a folder or a Photos album – or photos you pick – full screen." : {
+      "comment" : "“Sola Slideshow” is the app name (German: “Sola Diashow”)",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sola Diashow zeigt alle Bilder eines Ordners oder eines Albums aus Fotos – oder Fotos, die du auswählst – im Vollbild."
           }
         }
       }
@@ -812,6 +1298,17 @@
         }
       }
     },
+    "Storage on this device is full, so “%@” plays without a copy." : {
+      "comment" : "%@ is the slideshow name",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Speicher dieses Geräts ist voll, deshalb läuft „%@“ ohne Kopie."
+          }
+        }
+      }
+    },
     "Storage on this device is full. %lld of %lld images from “%@” were saved." : {
       "comment" : "First number: saved images, second: all images, %@: slideshow name",
       "localizations" : {
@@ -819,6 +1316,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Der Speicher dieses Geräts ist voll. %lld von %lld Bildern aus „%@“ wurden gespeichert."
+          }
+        }
+      }
+    },
+    "Storage on this device is full. None of the images from “%@” could be saved." : {
+      "comment" : "%@ is the slideshow name",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Speicher dieses Geräts ist voll. Keines der Bilder aus „%@“ konnte gespeichert werden."
           }
         }
       }
@@ -840,13 +1348,13 @@
         }
       }
     },
-    "Tap **Choose folder** and pick a folder in Files, for example in iCloud Drive or On My iPhone. Every image in it and in its subfolders plays in name order. With **Pick photos or files** you choose single images from Photos or Files instead." : {
+    "Tap **Choose folder** and pick a folder in Files, for example in iCloud Drive or On My iPhone. Every image in it and in its subfolders plays in name order. **Choose album** plays every photo of an album in Photos, in the album’s order. With **Pick photos or files** you choose single images from Photos or Files instead." : {
       "comment" : "Bold parts must match the button titles",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tippe auf **Ordner wählen** und wähle einen Ordner in Dateien, zum Beispiel in iCloud Drive oder „Auf meinem iPhone“. Alle Bilder darin und in seinen Unterordnern laufen in Namensreihenfolge. Mit **Fotos oder Dateien wählen** suchst du stattdessen einzelne Bilder aus Fotos oder Dateien aus."
+            "value" : "Tippe auf **Ordner wählen** und wähle einen Ordner in Dateien, zum Beispiel in iCloud Drive oder „Auf meinem iPhone“. Alle Bilder darin und in seinen Unterordnern laufen in Namensreihenfolge. **Album wählen** zeigt alle Fotos eines Albums aus Fotos, in der Reihenfolge des Albums. Mit **Fotos oder Dateien wählen** suchst du stattdessen einzelne Bilder aus Fotos oder Dateien aus."
           }
         }
       }
@@ -861,12 +1369,66 @@
         }
       }
     },
+    "That album has no photos." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In diesem Album sind keine Fotos."
+          }
+        }
+      }
+    },
     "That folder has no images. Choose a folder with JPG, PNG, HEIC or WebP files." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "In diesem Ordner sind keine Bilder. Wähle einen Ordner mit JPG-, PNG-, HEIC- oder WebP-Dateien."
+          }
+        }
+      }
+    },
+    "The album of this slideshow can’t be found in Photos anymore. Choose the album again." : {
+      "comment" : "Error for a hidden slideshow, which leaves out its name",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Album dieser Diashow ist in Fotos nicht mehr zu finden. Wähle das Album noch einmal."
+          }
+        }
+      }
+    },
+    "The album of “%@” can’t be found in Photos anymore. Choose the album again." : {
+      "comment" : "%@ is the slideshow name",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Album von „%@“ ist in Fotos nicht mehr zu finden. Wähle das Album noch einmal."
+          }
+        }
+      }
+    },
+    "The folder of this slideshow can’t be opened right now. If it was moved or deleted, choose the folder again." : {
+      "comment" : "Error for a hidden slideshow, which leaves out its name",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Ordner dieser Diashow lässt sich gerade nicht öffnen. Wurde er verschoben oder gelöscht, wähle den Ordner noch einmal."
+          }
+        }
+      }
+    },
+    "The folder of “%@” can’t be opened right now. If it was moved or deleted, choose the folder again." : {
+      "comment" : "%@ is the slideshow name",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Ordner von „%@“ lässt sich gerade nicht öffnen. Wurde er verschoben oder gelöscht, wähle den Ordner noch einmal."
           }
         }
       }
@@ -881,6 +1443,39 @@
         }
       }
     },
+    "The slideshow and its saved images are deleted from this device. The originals in Photos or Files stay as they are." : {
+      "comment" : "Explains what deleting a slideshow does",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Diashow und ihre gespeicherten Bilder werden von diesem Gerät gelöscht. Die Originale in Fotos oder Dateien bleiben, wie sie sind."
+          }
+        }
+      }
+    },
+    "The slideshow stays in the list and plays from its album in Photos." : {
+      "comment" : "Explains what deleting the copy does",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Diashow bleibt in der Liste und läuft aus ihrem Album in Fotos."
+          }
+        }
+      }
+    },
+    "The slideshow stays in the list and plays from its folder in Files." : {
+      "comment" : "Explains what deleting the copy does",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Diashow bleibt in der Liste und läuft aus ihrem Ordner in Dateien."
+          }
+        }
+      }
+    },
     "Thin line at the bottom that runs until the next image" : {
       "comment" : "Explains the Progress bar setting",
       "localizations" : {
@@ -888,6 +1483,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dünne Linie am unteren Rand, die bis zum nächsten Bild läuft"
+          }
+        }
+      }
+    },
+    "This frees %@ on this device." : {
+      "comment" : "Explains what deleting the copy does; %@ is a size like 86 MB",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das gibt %@ auf diesem Gerät frei."
+          }
+        }
+      }
+    },
+    "This slideshow only exists as its copy, so deleting the copy deletes the whole slideshow." : {
+      "comment" : "Explains what deleting the copy does",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Diashow gibt es nur als Kopie. Wenn du die Kopie löschst, wird deshalb die ganze Diashow gelöscht."
           }
         }
       }
@@ -912,12 +1529,56 @@
         }
       }
     },
+    "To keep a slideshow out of your list, tap **…** and choose **Hide**. Hidden slideshows are under **Hidden** at the bottom of the start screen. Hiding and opening them asks for Face ID, Touch ID or your passcode every time, and leaving the app closes them. Someone who knows your passcode can open them too." : {
+      "comment" : "Help text",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soll eine Diashow nicht in deiner Liste stehen, tippe auf **…** und wähle **Ausblenden**. Ausgeblendete Diashows findest du unter **Ausgeblendet** unten auf der Startseite. Ausblenden und Öffnen fragen jedes Mal nach Face ID, Touch ID oder deinem Code, und wenn du die App verlässt, werden sie geschlossen. Wer deinen Code kennt, kann sie ebenfalls öffnen."
+          }
+        }
+      }
+    },
+    "Turn on **Keep a copy on this device** in a slideshow’s settings and the app saves its images at screen size. The slideshow then plays without the folder or album, also offline, and shows the images as they were when the copy was made. Photos and files you pick one by one are always saved this way, because they can’t be opened again later. The list shows how much space each copy takes; **Delete copy** frees it, and **Update copy** in the settings makes it again from what is in the folder or album now." : {
+      "comment" : "Help text. Bold parts must match the switch and button titles",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schalte in den Einstellungen einer Diashow **Kopie auf diesem Gerät behalten** ein, dann speichert die App ihre Bilder in Bildschirmgröße. Die Diashow läuft danach ohne den Ordner oder das Album, auch offline, und zeigt die Bilder so, wie sie beim Kopieren waren. Fotos und Dateien, die du einzeln auswählst, werden immer so gespeichert, weil sie sich später nicht noch einmal öffnen lassen. Die Liste zeigt, wie viel Platz jede Kopie belegt; **Kopie löschen** gibt ihn frei, und **Kopie aktualisieren** in den Einstellungen legt sie aus dem aktuellen Inhalt des Ordners oder Albums neu an."
+          }
+        }
+      }
+    },
+    "Unhide" : {
+      "comment" : "Menu item in the hidden list: moves the slideshow back to Your slideshows",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einblenden"
+          }
+        }
+      }
+    },
     "Unit" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Einheit"
+          }
+        }
+      }
+    },
+    "Update copy" : {
+      "comment" : "Button and menu item: makes a slideshow’s copy again from what is in its folder or album now",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopie aktualisieren"
           }
         }
       }
@@ -932,6 +1593,28 @@
         }
       }
     },
+    "Waiting to be saved" : {
+      "comment" : "Status of a slideshow whose copy is made after another one",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wartet aufs Speichern"
+          }
+        }
+      }
+    },
+    "Waiting until another slideshow is saved" : {
+      "comment" : "Below the switch “Keep a copy on this device” while another copy is being made",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wartet, bis eine andere Diashow gespeichert ist"
+          }
+        }
+      }
+    },
     "What it does" : {
       "comment" : "Help heading",
       "localizations" : {
@@ -939,6 +1622,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Was die App macht"
+          }
+        }
+      }
+    },
+    "What you chose couldn’t be opened. Please try again." : {
+      "comment" : "Error on the start screen when the folder or files picked in Files don’t reach the app",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Gewählte ließ sich nicht öffnen. Bitte versuche es noch einmal."
           }
         }
       }
@@ -1235,17 +1929,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wird aus iCloud geladen: %lld von %lld"
-          }
-        }
-      }
-    },
-    "Off unless you turn it on. Then your slideshows with their saved copies, and the settings for new slideshows, sync through your private iCloud database to your devices with the same Apple Account. The copies count toward your iCloud storage." : {
-      "comment" : "Help, explains the iCloud sync switch",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aus, solange du es nicht einschaltest. Dann werden deine Diashows mit ihren gespeicherten Kopien und die Einstellungen für neue Diashows über deine private iCloud-Datenbank mit deinen Geräten mit demselben Apple Account abgeglichen. Die Kopien belegen deinen iCloud-Speicher."
           }
         }
       }

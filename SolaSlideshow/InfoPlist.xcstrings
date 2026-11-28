@@ -41,13 +41,30 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Face ID entsperrt deine versteckten Diashows."
+            "value" : "Face ID schützt deine ausgeblendeten Diashows."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Face ID unlocks your hidden slideshows."
+            "value" : "Face ID protects your hidden slideshows."
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryUsageDescription" : {
+      "comment" : "Why the app asks for access to Photos",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Damit du ein ganzes Album aus Fotos als Diashow abspielen kannst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So you can play a whole album from Photos as a slideshow."
           }
         }
       }
