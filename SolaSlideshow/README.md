@@ -260,6 +260,9 @@ without an annotation runs on the main actor. `Models.swift`, `CopyQueue`,
   slideshow without a copy that receives a record becomes a copy slideshow
   (`[Models.swift:Show.merged]`). `Defaults` compare with `settings-modified`
   (`[Library.swift:merge]`).
+- Accepted limit: because of that rule, a copy turned off here while another device changes
+  the slideshow can come back as an empty copy, if this device fetches the other record
+  before its own deletion has gone out.
 - A remote deletion keeps the slideshow without its copy if this device has the folder or
   album. If its copy is being made, the cleanup waits until the copy task has stopped
   (`[Library.swift:remove, applyRemoteRemoval]`).
@@ -293,7 +296,10 @@ without an annotation runs on the main actor. `Models.swift`, `CopyQueue`,
   through `onFailure`. If no image fits the orientation filter, it stays open in the
   `noMatches` state (`[Player.swift:show, finishOrder]`).
 - Turning a copy off, or updating it, while playing from it first switches playback to the
-  folder or album (`[Player.swift:setCopy, updateCopy]`). The copy switch in the settings
+  folder or album (`[Player.swift:setCopy, updateCopy]`). Accepted limit: only the window
+  that does it switches. Another window playing the same slideshow from its copy loses the
+  images while the copy is made again (Update copy from a row's menu, or picking the same
+  folder again). The copy switch in the settings
   sheet appears only for folders and albums; turning on 1000 images or more, and turning
   off a copy iCloud knows (it disappears from other devices), ask first
   (`[PlayerView.swift:SettingsSheet]`).
