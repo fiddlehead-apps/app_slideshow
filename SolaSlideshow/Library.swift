@@ -138,7 +138,8 @@ final class Library {
     // MARK: The list file
 
     private enum Stored {
-        case shows([Show])
+        /// `dropped` counts entries that couldn't be decoded and are missing from `shows`.
+        case shows([Show], dropped: Int)
         case missing
         case unreadable
     }
@@ -148,21 +149,30 @@ final class Library {
         guard FileManager.default.fileExists(atPath: url.path) else { return .missing }
         guard let d = try? Data(contentsOf: url),
               let list = try? JSONDecoder().decode([Lossy<Show>].self, from: d) else { return .unreadable }
-        return .shows(list.compactMap(\.value))
+        let shows = list.compactMap(\.value)
+        return .shows(shows, dropped: list.count - shows.count)
     }
 
     private func loadList() {
         let fm = FileManager.default
         switch Self.read(listURL) {
-        case .shows(let list):
+        case .shows(let list, let dropped):
             shows = list
             try? fm.removeItem(at: backupURL)
             try? fm.copyItem(at: listURL, to: backupURL)
-            removeLeftovers()
+            if dropped == 0 {
+                removeLeftovers()
+            } else {
+                // Some entries couldn't be read (damaged, or written by a newer version). Their
+                // folders are not leftovers: keep them, and keep the whole list as it was, since
+                // the next save writes it without those entries.
+                try? fm.removeItem(at: damagedURL)
+                try? fm.copyItem(at: listURL, to: damagedURL)
+            }
         case .missing:
             break
         case .unreadable:
-            if case .shows(let list) = Self.read(backupURL) {
+            if case .shows(let list, _) = Self.read(backupURL) {
                 // Damaged: carry on with the list from the start before.
                 shows = list
                 setListAside()
@@ -181,7 +191,7 @@ final class Library {
     private func persist() {
         if listBlocked {
             switch Self.read(listURL) {
-            case .shows(let list):
+            case .shows(let list, _):
                 // Readable after all: keep what is in it next to what was added meanwhile.
                 let known = Set(shows.map(\.id))
                 shows += list.filter { !known.contains($0.id) }

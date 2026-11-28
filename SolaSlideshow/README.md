@@ -164,7 +164,9 @@ without an annotation runs on the main actor. `Models.swift`, `CopyQueue`,
   has become readable, otherwise set aside as `library.damaged.json` and replaced
   (`[Library.swift:loadList, persist]`).
 - Unlisted folders in `Slideshows/` are deleted only when older than `7 * 86_400` s, and
-  only after `library.json` itself loaded (`[Library.swift:removeLeftovers]`).
+  only after `library.json` itself loaded with every entry. If any entry couldn't be
+  decoded (damaged, or from a newer version), no folder is deleted and the list as it was
+  is kept as `library.damaged.json` (`[Library.swift:loadList, removeLeftovers]`).
 - `Show` decoding is backward compatible: `copy` defaults to `true` (entries from before
   optional copies), `modified`/`content` to `.distantPast`; only `id` and `name` are
   required (`[Models.swift:Show.init(from:)]`).
