@@ -72,7 +72,7 @@ struct HiddenView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 if let waiting { WaitCard(waiting: waiting, onStop: onStopWaiting).padding(.bottom, 12) }
-                if let m = message ?? library.notice.map({ StartView.Message(text: $0, isError: true) }) {
+                if let m = message ?? (library.hiddenNotice ?? library.notice).map({ StartView.Message(text: $0, isError: true) }) {
                     Text(m.text)
                         .font(.system(size: 16))
                         .lineSpacing(3)

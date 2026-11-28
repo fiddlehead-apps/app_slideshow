@@ -51,6 +51,14 @@ final class Library {
     var queued: [String] { queue.waiting }
     /// Something the start screen should say (e.g. storage full).
     var notice: String?
+    /// The same for a hidden slideshow. Only the hidden list shows it, so the name may appear.
+    var hiddenNotice: String?
+
+    /// Puts a message about a slideshow where it may be seen: a hidden one's only in the
+    /// hidden list, never on the start screen.
+    func report(_ text: String, for s: Show) {
+        if s.hidden { hiddenNotice = text } else { notice = text }
+    }
 
     /// Defaults for new slideshows; changed whenever settings change in the player.
     var defaults: ShowSettings {
@@ -699,9 +707,9 @@ final class Library {
             // No copy came of it. The slideshow still plays from its folder or album.
             dropCopies(id)
             persist()
-            notice = full
+            report(full
                 ? String(localized: "Storage on this device is full, so “\(s.name)” plays without a copy.")
-                : String(localized: "No copy of “\(s.name)” could be made: none of its images could be read.")
+                : String(localized: "No copy of “\(s.name)” could be made: none of its images could be read."), for: s)
             return
         }
         if n == 0 {
@@ -710,9 +718,9 @@ final class Library {
             formerImages[id] = nil
             persist()
             try? fm.removeItem(at: dir)
-            notice = full
+            report(full
                 ? String(localized: "Storage on this device is full. None of the images from “\(s.name)” could be saved.")
-                : String(localized: "None of the images from “\(s.name)” could be read, so there is no slideshow.")
+                : String(localized: "None of the images from “\(s.name)” could be read, so there is no slideshow."), for: s)
             return
         }
 
@@ -732,9 +740,9 @@ final class Library {
         let former = formerImages.removeValue(forKey: id) ?? 0
         if former > saved { cloud.deleted((saved..<former).map { Self.imageRecord(id, $0) }) }
         if full {
-            notice = String(localized: "Storage on this device is full. \(n) of \(items.count) images from “\(s.name)” were saved.")
+            report(String(localized: "Storage on this device is full. \(n) of \(items.count) images from “\(s.name)” were saved."), for: s)
         } else if failed > 0 {
-            notice = String(localized: "\(failed) of \(items.count) images from “\(s.name)” couldn’t be read and were left out of the copy.")
+            report(String(localized: "\(failed) of \(items.count) images from “\(s.name)” couldn’t be read and were left out of the copy."), for: s)
         }
     }
 

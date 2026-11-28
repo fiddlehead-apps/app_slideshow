@@ -83,7 +83,8 @@ without an annotation runs on the main actor. `Models.swift`, `CopyQueue`,
 - `[Library.swift:Library]` – `@Observable` singleton `Library.shared` (private `init`).
   - Reading: `shows`, `list(hidden:)` (newest `lastPlayed` first), `show(_:)`,
     `usage(hidden:)`, `thumb(for:)`, `shapes(_:count:)`, `imageURL(_:_:)`,
-    `directory(for:)`, `saving`, `queue`, `queued`, `isBusy`, `isDownloading(_:)`, `notice`.
+    `directory(for:)`, `saving`, `queue`, `queued`, `isBusy`, `isDownloading(_:)`, `notice`,
+    `hiddenNotice`, `report(_:for:)`.
   - Adding and opening: `add(_:name:origin:)`, `static match(_:in:)`,
     `source(of:ask:) -> Result<[SourceItem], SourceError>`, `opened(_:_:)`,
     `explain(_:for:)`. Nested `Origin` (`.picked`, `.folder(URL)`, `.album(String)`),
@@ -312,8 +313,11 @@ These follow the shared principles in `../sola-common/hidden-items.md`; the desi
 - The black cover: on iPhone and iPad while the scene isn't active and hidden content is
   shown; on the Mac only in the background, so switching apps doesn't cover a slideshow
   (`coversHiddenContent`).
-- Messages about a hidden slideshow leave out its name (`[Library.swift:explain]`). After
-  Hide, the start screen says "Slideshow hidden. Find it under Hidden.".
+- Errors from opening a hidden slideshow leave out its name (`[Library.swift:explain]`).
+  Notices about a hidden slideshow's copy (storage full, images unreadable, Update copy
+  failed) go to `hiddenNotice` through `Library.report(_:for:)` and appear only in the
+  hidden list, which clears them when it closes. After Hide, the start screen says
+  "Slideshow hidden. Find it under Hidden.".
 - Picking the folder or album of a hidden slideshow adds a visible one (`Library.match`).
 - Known limit: hidden is part of a slideshow's details in iCloud, so a play or rename on a
   device that hasn't synced yet can undo a Hide made elsewhere (`[Models.swift:Show.merged]`).

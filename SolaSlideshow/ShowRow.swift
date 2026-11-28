@@ -69,7 +69,7 @@ struct ShowRow: View {
         if show.copy, show.done, show.hasReference {
             Button {
                 Task {
-                    if let error = await library.updateCopy(show.id) { library.notice = library.explain(error, for: show) }
+                    if let error = await library.updateCopy(show.id) { library.report(library.explain(error, for: show), for: show) }
                 }
             } label: {
                 Label("Update copy", systemImage: "arrow.clockwise")

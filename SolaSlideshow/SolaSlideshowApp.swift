@@ -112,6 +112,10 @@ struct RootView: View {
         .onChange(of: playsHiddenWhileLocked) { _, locked in
             if locked { player.close() }
         }
+        // A message about a hidden slideshow waits in the hidden list until it was seen there.
+        .onChange(of: hiddenOpen) { _, open in
+            if !open { library.hiddenNotice = nil }
+        }
         .onAppear {
             player.onFailure = { text in message = .init(text: text, isError: true) }
         }
