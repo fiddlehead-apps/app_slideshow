@@ -10,17 +10,22 @@
 #   ./build.sh --test           run the unit tests in the simulator
 #   ./build.sh --mac-check      compile the Mac app without signing or installing it
 #   ./build.sh --icloud         build with iCloud sync (needs a paid developer team)
+#   ./build.sh --testflight     archive with iCloud and upload to App Store Connect for
+#                               TestFlight: the iPhone/iPad app, plus the Mac app unless
+#                               --no-mac (needs a paid team and its account in Xcode)
 #
 # Environment:
-#   DEVICE_ID   iPhone to install on (default: the one paired physical iPhone;
-#               "xcrun devicectl list devices" shows the IDs)
-#   TEAM_ID     Apple team for signing (default: SOLA_TEAM from Config/Config.xcconfig,
-#               overridable in ../sola-local.xcconfig)
-#   BUILD_DIR   builds and logs (default: /tmp/sola-build, shared with ../build-sola-apps.sh)
+#   DEVICE_ID     iPhone to install on (default: the one paired physical iPhone;
+#                 "xcrun devicectl list devices" shows the IDs)
+#   TEAM_ID       Apple team for signing (default: SOLA_TEAM from Config/Config.xcconfig,
+#                 overridable in ../sola-local.xcconfig)
+#   BUILD_DIR     builds and logs (default: /tmp/sola-build, shared with ../build-sola-apps.sh)
+#   BUILD_NUMBER  build number for --testflight (default: date and time, YYYYMMDDHHMM,
+#                 so every upload gets a new, higher one)
 #
 # For your own copy, set SOLA_TEAM and BUNDLE_ID_PREFIX in ../sola-local.xcconfig
 # (see Config/Config.xcconfig). The free Personal Team can sign
-# the app as long as you leave out --icloud.
+# the app as long as you leave out --icloud and --testflight.
 
 APP_KEY=slideshow
 NAME="Sola Slideshow"
@@ -47,6 +52,7 @@ for arg in "$@"; do
     --test)         MODE=test ;;
     --mac-check)    MODE=maccheck ;;
     --icloud)       SETTINGS+=("SOLA_ICLOUD=YES") ;;
+    --testflight)   MODE=testflight ;;
     --no-mac)       MAC=0 ;;
     -h|--help)      sed -n '2,/^$/p' "$HERE/$(basename "$0")" | sed -e '$d' -e 's/^# \{0,1\}//'; exit 0 ;;
     *)              echo "Unknown argument: $arg (see --help)"; exit 2 ;;
@@ -166,8 +172,49 @@ install_mac() {
     ditto "$MAC_APP" "$HOME/Applications/$APPFILE"
 }
 
+# testflight_upload "label" key destination: archives for the destination and uploads the
+# archive to App Store Connect. Signing is automatic; Xcode creates the distribution
+# certificate and profile if the team doesn't have them yet.
+testflight_upload() {
+  local label="$1" key="$2" destination="$3"
+  local archive="$OUT/$APP_KEY-$key.xcarchive"
+  rm -rf "$archive" "$OUT/$APP_KEY-$key-export"
+  step "$NAME ($label, archive)" "$OUT/$APP_KEY-$key-archive.log" \
+    xcodebuild -project "$PROJECT" -scheme "$SCHEME" -configuration Release \
+      -destination "$destination" -archivePath "$archive" -allowProvisioningUpdates \
+      "${SETTINGS[@]}" SOLA_ICLOUD=YES CURRENT_PROJECT_VERSION="$BUILD_NUMBER" archive || return 1
+  step "$NAME ($label) to App Store Connect" "$OUT/$APP_KEY-$key-upload.log" \
+    xcodebuild -exportArchive -archivePath "$archive" -exportOptionsPlist "$EXPORT_OPTIONS" \
+      -exportPath "$OUT/$APP_KEY-$key-export" -allowProvisioningUpdates
+}
+
 START=$(date +%s)
 case "$MODE" in
+  testflight)
+    BUILD_NUMBER="${BUILD_NUMBER:-$(date +%Y%m%d%H%M)}"
+    EXPORT_OPTIONS="$OUT/$APP_KEY-export-options.plist"
+    cat > "$EXPORT_OPTIONS" <<'PLIST'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>method</key>
+	<string>app-store-connect</string>
+	<key>destination</key>
+	<string>upload</string>
+	<key>signingStyle</key>
+	<string>automatic</string>
+	<key>manageAppVersionAndBuildNumber</key>
+	<false/>
+	<key>uploadSymbols</key>
+	<true/>
+</dict>
+</plist>
+PLIST
+    echo "Build $BUILD_NUMBER"
+    testflight_upload "iPhone, iPad" ios 'generic/platform=iOS'
+    [ "$MAC" = 1 ] && testflight_upload "Mac" mac 'generic/platform=macOS,variant=Mac Catalyst'
+    ;;
   install)
     install_device
     [ "$MAC" = 1 ] && install_mac

@@ -45,10 +45,16 @@ SolaSlideshowApp ─ RootView (one per window)
 | `./build.sh --test` | unit tests on an iPhone simulator of the newest installed iOS |
 | `./build.sh --mac-check` | Debug build for Mac Catalyst, no signing |
 | `./build.sh --icloud` | adds `SOLA_ICLOUD=YES` (needs a paid team) |
+| `./build.sh --testflight` | archives with iCloud and uploads to App Store Connect: the iPhone/iPad app, and the Mac app unless `--no-mac` |
 
 - Environment: `DEVICE_ID` (default: the one paired physical iPhone; fails if there are
   none or several), `TEAM_ID` (passed as `SOLA_TEAM`), `BUILD_DIR` (default
-  `/tmp/sola-build`, shared with `../build-sola-apps.sh`).
+  `/tmp/sola-build`, shared with `../build-sola-apps.sh`), `BUILD_NUMBER` for
+  `--testflight` (default: date and time as `YYYYMMDDHHMM`, so each upload is higher).
+- `--testflight` signs automatically with `-allowProvisioningUpdates`; Xcode creates the
+  distribution certificate and profile if needed, so the team's account must be signed in
+  to Xcode. Both platforms share the app record and the build number. The export options
+  are written to `$BUILD_DIR/slideshow-export-options.plist` (`[build.sh:testflight_upload]`).
 - Builds and logs stay outside `~/Documents`: iCloud Drive adds file attributes there that
   break code signing (`[build.sh:OUT]`).
 - Each step logs to `$BUILD_DIR/slideshow-*.log` and prints only errors; the exit code is
@@ -61,22 +67,25 @@ SolaSlideshowApp ─ RootView (one per window)
 ### Building and running
 
 - `Config/Config.xcconfig` sets the bundle ID prefix (`eu.fiddlehead.sola`, app ID
-  `eu.fiddlehead.sola.slideshow`), the team (`SOLA_TEAM = Z4Z62632W2`, the free Personal
-  Team) and `SOLA_ICLOUD = NO`. Local overrides go into `sola-local.xcconfig` next to the
-  repos (not in git), which every Sola app reads, for example:
+  `eu.fiddlehead.sola.slideshow`), the team (`SOLA_TEAM = Z4Z62632W2`, a paid individual
+  membership) and `SOLA_ICLOUD = NO`. Local overrides go into `sola-local.xcconfig` next to
+  the repos (not in git), which every Sola app reads, for example:
 
   ```text
   SOLA_TEAM = <team ID>
   SOLA_ICLOUD = YES
   ```
 
-- Apps signed with the Personal Team run for 7 days; then build and install again (saved
-  slideshows stay). On the iPhone, trust the profile once (*Settings › General › VPN &
-  Device Management*) and turn on *Developer Mode*.
+- Apps signed with a free Personal Team (for your own copy) run for 7 days; then build
+  and install again (saved slideshows stay). On the iPhone, trust the profile once
+  (*Settings › General › VPN & Device Management*) and turn on *Developer Mode*.
 - iCloud sync needs a paid team: the Personal Team cannot sign iCloud and push. With
   `SOLA_ICLOUD = NO` the app builds without iCloud entitlements and its iCloud switch says
   that this build does not sync. Before TestFlight or the App Store, deploy the CloudKit
-  schema to Production in the CloudKit Dashboard.
+  schema to Production in the CloudKit Console. The Development schema only exists once a
+  development-signed build (`./build.sh --icloud`) has synced: turn on sync and save a copy
+  of a *folder* slideshow, so `Defaults`, `Show` (including `folder`) and `Image` are created
+  with all their fields. Deploy again whenever a record gains a field.
 - The Mac app is the same target. Without iCloud it is signed to run locally (no account,
   no 7-day limit, only on the Mac that built it). It runs in the App Sandbox: it may open
   what the user picks, keep folder bookmarks and read the Photos library; only the iCloud
