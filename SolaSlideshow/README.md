@@ -17,6 +17,7 @@ without an annotation runs on the main actor. `Models.swift`, `CopyQueue`,
 | Layer | Files |
 | --- | --- |
 | Entry and screens | `SolaSlideshowApp.swift`, `StartView.swift`, `ShowRow.swift`, `HelpView.swift` |
+| Hidden slideshows | `Hidden.swift` (unlock, Hidden row, hidden list) |
 | Playback | `Player.swift`, `PlayerView.swift` |
 | List and copies | `Library.swift`, `CopyQueue.swift`, `Models.swift` |
 | Sources | `Images.swift` (files, folders, bookmarks, ImageIO), `Albums.swift` (PhotoKit) |
@@ -31,28 +32,34 @@ without an annotation runs on the main actor. `Models.swift`, `CopyQueue`,
 
 - `[SolaSlideshowApp.swift:SolaSlideshowApp]` – `@main` app; one `WindowGroup { RootView() }`;
   `init` calls `DemoData.seedIfRequested(Library.shared)` in DEBUG builds only.
-- `[SolaSlideshowApp.swift:RootView]` – one per window: wires `StartView`, `PlayerView`,
-  the `HelpView` and `AlbumPicker` sheets, `.fileImporter` (one folder, or several images)
-  and `.photosPicker`; owns its own `Player(library: .shared)`. All its methods are private:
+- `[SolaSlideshowApp.swift:RootView]` – one per window: a `NavigationStack` with
+  `StartView` that pushes `HiddenView`, the `PlayerView` above it, the `HelpView` and
+  `AlbumPicker` sheets, `.fileImporter` (one folder, or several images), `.photosPicker`
+  and the no-passcode alert; owns its own `Player(library: .shared)` and the window's
+  hidden session (`hiddenOpen`). All its methods are private:
   - `pick` is ignored while a source is being read, and closes an open player first.
-  - `openSaved` reads the folder or album (`library.source(of:ask: true)`, then
-    `library.opened`) when the slideshow does not play from its copy; otherwise it needs
-    `saved > 0`, calls `markPlayed` and plays the stored copies.
+  - `openSaved` is ignored while the player is open or a source is being read. It reads
+    the folder or album (`library.source(of:ask: true)`, then `library.opened`) when the
+    slideshow does not play from its copy; otherwise it needs `saved > 0`, calls
+    `markPlayed` and plays the stored copies.
+  - `openHidden` and `hide` authenticate through `authenticate(_:then:)`.
   - Picked photos/files get the name "Photos, <day month>".
   - A Files pick that fails or arrives empty shows an error instead of doing nothing
     (`handleImport`).
 - `[StartView.swift:StartView]` – start screen: pick buttons (disabled while waiting), wait
   card, message line (`message`, else `library.notice`), list of visible slideshows
-  (`library.list(hidden: false)`). Nested `Message` and `Waiting`.
-- `[ShowRow.swift:ShowRow]` – one list entry: thumbnail, name, subtitle, rename, hide or
-  unhide, two-tap delete, delete copy, context menu (*Update copy* only for a finished
-  copy of a folder or album).
-- `[ShowRow.swift:View.onMultiTap(_:window:single:reached:)]` – `MultiTap` modifier that
-  tells a single tap from n taps.
-- `[HelpView.swift:HelpView]` – help sheet, `init(library:startHidden:covered:onOpen:)`;
-  embeds the `CloudSyncToggle`; `startHidden` opens straight into the hidden list.
-  `[HelpView.swift:HiddenView]` lists `library.list(hidden: true)`.
-  `[HelpView.swift:Unlock.run()]` – async `Bool`, device-owner authentication.
+  (`library.list(hidden: false)`), the `HiddenRow`, the privacy line. Nested `Message` and
+  `Waiting`. `[StartView.swift:WaitCard]` is shared with `HiddenView`.
+- `[ShowRow.swift:ShowRow]` – one list entry: thumbnail, name, subtitle, a "…" menu, the
+  *Delete copy* line. The menu, also offered on a long press: Rename, Update copy (only for
+  a finished copy of a folder or album), Hide (`onHide`) or, with `inHidden`, Unhide, and
+  Delete (asks first). A tap opens the slideshow.
+- `[HelpView.swift:HelpView]` – help sheet, `init(library:)`; embeds the `CloudSyncToggle`.
+- `[Hidden.swift:Unlock]` – `run(reason:) async -> Outcome` (`unlocked`, `cancelled`,
+  `unavailable`) with `.deviceOwnerAuthentication`; `outcome(for:)` maps an error.
+- `[Hidden.swift:HiddenRow]` – the start screen's fixed entry to the hidden list.
+- `[Hidden.swift:HiddenView]` – the hidden list: wait card, message line, rows with
+  `inHidden: true`, copy usage.
 
 ### Playback
 
@@ -280,23 +287,34 @@ without an annotation runs on the main actor. `Models.swift`, `CopyQueue`,
   off a copy iCloud knows (it disappears from other devices), ask first
   (`[PlayerView.swift:SettingsSheet]`).
 
-### Taps and hidden slideshows
+### Hidden slideshows
 
-- `MultiTap` restarts its timer with every tap: `window` is the longest gap between taps.
-  A row opens 300 ms after the last of one or two taps; three or four taps do nothing;
-  five hide it after a confirmation. Rows in the hidden list open on the first tap
-  (`[ShowRow.swift:MultiTap, mainArea]`).
-- Delete needs a second tap within `.seconds(3.5)` (`[ShowRow.swift:deleteButton]`).
-- The hidden list opens after 5 taps (gaps under 1200 ms) on the privacy line of the start
-  screen or on *Private* in the help, followed by `Unlock.run()`
-  (`.deviceOwnerAuthentication`; nothing happens without a device passcode)
-  (`[SolaSlideshowApp.swift:RootView.openHidden]`, `[HelpView.swift]`).
-- Going to the background closes the help sheet, so the hidden list needs a new unlock. A
-  hidden slideshow that is playing is not closed and keeps playing on return
-  (`[SolaSlideshowApp.swift:RootView.body]`).
-- While the scene is not active, a black cover hides a playing hidden slideshow
-  (`RootView`), and the help sheet covers itself once the hidden list was unlocked
-  (`HelpView(covered:)`), since nothing in the window can cover a sheet.
+These follow the shared principles in `../sola-common/hidden-items.md`; the design is
+`docs/designs/visible-entry-hidden-slideshows.md`.
+
+- No gestures: a tap opens a slideshow at once; hiding is in the "…" menu, and the
+  hidden list behind the `HiddenRow`, which is always on the start screen and never
+  changes with the data (`[StartView.swift]`, `[Hidden.swift:HiddenRow]`).
+- Opening the hidden list and Hide each ask every time (`[SolaSlideshowApp.swift:authenticate]`):
+  one prompt at a time (`unlocking`); a success after the app went to the background is
+  dropped (`lockGeneration`); `unavailable` (no passcode) shows the alert "Hidden slideshows
+  need a passcode"; `cancelled` shows nothing. Unhide in the open hidden list doesn't ask.
+- The window's hidden session is `hiddenOpen`, true only while `HiddenView` is pushed after
+  a successful unlock. Each window has its own.
+- Going to the background (only `.background`, so the Face ID prompt itself doesn't count)
+  closes a playing hidden slideshow and pops the hidden list (`[SolaSlideshowApp.swift:RootView.body]`).
+- A slideshow that is hidden while it plays in a window whose hidden list isn't open
+  closes, wherever it was hidden (`playsHiddenWhileLocked`).
+- Closing a slideshow started in the hidden list returns to the hidden list, because the
+  player sits above the navigation stack.
+- The black cover: on iPhone and iPad while the scene isn't active and hidden content is
+  shown; on the Mac only in the background, so switching apps doesn't cover a slideshow
+  (`coversHiddenContent`).
+- Messages about a hidden slideshow leave out its name (`[Library.swift:explain]`). After
+  Hide, the start screen says "Slideshow hidden. Find it under Hidden.".
+- Picking the folder or album of a hidden slideshow adds a visible one (`Library.match`).
+- Known limit: hidden is part of a slideshow's details in iCloud, so a play or rename on a
+  device that hasn't synced yet can undo a Hide made elsewhere (`[Models.swift:Show.merged]`).
 
 ### Strings
 
@@ -306,7 +324,7 @@ without an annotation runs on the main actor. `Models.swift`, `CopyQueue`,
   `String(localized:)`, and plurals use catalog variants.
 - Existing exceptions that join localized pieces: the row summary with the symbolic key
   `summary.separator` (`[ShowRow.swift:subtitle]`), `countText` (`[Player.swift]`) and the
-  wait-card timer (`[StartView.swift:waitCard]`).
+  wait-card timer (`[StartView.swift:WaitCard]`).
 
 ## Side Effects
 
@@ -336,7 +354,7 @@ without an annotation runs on the main actor. `Models.swift`, `CopyQueue`,
   Photos downloads), cancelled with their task; opens the Settings URL for limited access
   (`[Albums.swift]`).
 - **Authentication**: `LAContext.evaluatePolicy(.deviceOwnerAuthentication)`
-  (`[HelpView.swift:Unlock.run]`).
+  (`[Hidden.swift:Unlock.run]`).
 - **CloudKit** (only when sync is on): `accountStatus()`, `CKSyncEngine` fetch/send on the
   private database, zone deletion on turn-off with "delete from iCloud",
   `registerForRemoteNotifications()`; `syncNow()` each time the scene becomes active,
@@ -351,6 +369,6 @@ without an annotation runs on the main actor. `Models.swift`, `CopyQueue`,
 - Run: `./build.sh --test` (unit tests in `SolaSlideshowTests/`: `Show` and
   `ShowSettings` decoding including old lists, `hasReference`/`playsFromCopy`,
   `ImageShape` and `OrientationFilter.allows`, `Show.merged`, `CopyQueue`,
-  `Library.match`).
+  `Library.match`, `Unlock.outcome`).
 - Compile checks: `./build.sh --sim` (iOS simulator) and `./build.sh --mac-check`
   (Mac Catalyst), both without signing.

@@ -1,55 +1,18 @@
 import SwiftUI
 
-/// Counts quick successive taps. A single (or double) tap runs `single`
-/// once the taps stop; reaching `count` taps runs `reached` instead.
-struct MultiTap: ViewModifier {
-    var count: Int
-    var window: Duration
-    var single: (() -> Void)?
-    var reached: () -> Void
-
-    @State private var taps = 0
-    @State private var pending: Task<Void, Never>?
-
-    func body(content: Content) -> some View {
-        content.onTapGesture {
-            taps += 1
-            pending?.cancel()
-            if taps >= count {
-                taps = 0
-                reached()
-                return
-            }
-            pending = Task {
-                try? await Task.sleep(for: window)
-                guard !Task.isCancelled else { return }
-                let n = taps
-                taps = 0
-                if n <= 2 { single?() }
-            }
-        }
-    }
-}
-
-extension View {
-    func onMultiTap(_ count: Int, window: Duration, single: (() -> Void)? = nil, reached: @escaping () -> Void) -> some View {
-        modifier(MultiTap(count: count, window: window, single: single, reached: reached))
-    }
-}
-
-/// One saved slideshow in a list: thumbnail, name, status, rename and delete.
+/// One saved slideshow in a list: thumbnail, name, status, and a "…" menu with rename,
+/// hide or unhide, and delete.
 struct ShowRow: View {
     let show: Show
     let library: Library
-    /// Rows in the hidden section open on the first tap and offer "Unhide".
+    /// Rows in the hidden list offer "Unhide" instead of "Hide".
     var inHidden = false
     var onOpen: (Show) -> Void
-    var onFiveTaps: ((Show) -> Void)?
+    /// Hides the slideshow after Face ID. Only used on visible rows.
+    var onHide: ((Show) -> Void)?
 
     @State private var renaming = false
     @State private var newName = ""
-    @State private var confirmDelete = false
-    @State private var confirmTask: Task<Void, Never>?
     @State private var askDeleteCopy = false
     @State private var askDelete = false
 
@@ -57,18 +20,17 @@ struct ShowRow: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 2) {
                 mainArea
-                if !renaming {
-                    iconButton("pencil", label: "Rename \(show.name)") {
-                        newName = show.name
-                        renaming = true
-                    }
-                    if inHidden {
-                        iconButton("eye", label: "Move \(show.name) back to Your slideshows") {
-                            withAnimation { library.setHidden(show.id, false) }
-                        }
-                    }
-                    deleteButton
+                Menu {
+                    menuItems
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .font(.system(size: 18, weight: .semibold))
+                        .frame(minWidth: 44, minHeight: 44)
+                        .foregroundStyle(Color.muted)
+                        .contentShape(.rect)
                 }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("More actions for \(show.name)"))
             }
             .frame(minHeight: 76)
             if show.copy, show.bytes > 0 { copyLine }
@@ -98,23 +60,31 @@ struct ShowRow: View {
             Button("Cancel", role: .cancel) {}
             Button("Save") { library.rename(show.id, to: newName) }
         }
-        .contextMenu {
-            Button { newName = show.name; renaming = true } label: { Label("Rename", systemImage: "pencil") }
-            if inHidden {
-                Button { library.setHidden(show.id, false) } label: { Label("Move to Your slideshows", systemImage: "eye") }
-            }
-            if show.copy, show.done, show.hasReference {
-                Button {
-                    Task {
-                        if let error = await library.updateCopy(show.id) { library.notice = library.explain(error, for: show) }
-                    }
-                } label: {
-                    Label("Update copy", systemImage: "arrow.clockwise")
+        .contextMenu { menuItems }
+    }
+
+    /// The actions of the "…" menu, also offered on a long press.
+    @ViewBuilder private var menuItems: some View {
+        Button { newName = show.name; renaming = true } label: { Label("Rename", systemImage: "pencil") }
+        if show.copy, show.done, show.hasReference {
+            Button {
+                Task {
+                    if let error = await library.updateCopy(show.id) { library.notice = library.explain(error, for: show) }
                 }
+            } label: {
+                Label("Update copy", systemImage: "arrow.clockwise")
             }
-            // Asks first, like the bin with its second tap.
-            Button(role: .destructive) { askDelete = true } label: { Label("Delete", systemImage: "trash") }
         }
+        if inHidden {
+            Button {
+                withAnimation { library.setHidden(show.id, false) }
+            } label: {
+                Label("Unhide", systemImage: "eye")
+            }
+        } else if let onHide {
+            Button { onHide(show) } label: { Label("Hide", systemImage: "eye.slash") }
+        }
+        Button(role: .destructive) { askDelete = true } label: { Label("Delete", systemImage: "trash") }
     }
 
     @ViewBuilder private var mainArea: some View {
@@ -151,13 +121,7 @@ struct ShowRow: View {
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { onOpen(show) }
 
-        if inHidden {
-            content.onTapGesture { onOpen(show) }
-        } else {
-            content.onMultiTap(5, window: .milliseconds(300), single: { onOpen(show) }) {
-                onFiveTaps?(show)
-            }
-        }
+        content.onTapGesture { onOpen(show) }
     }
 
     /// How much room the saved copy takes, and the way to get rid of it.
@@ -200,54 +164,5 @@ struct ShowRow: View {
         let separator = String(localized: "summary.separator", defaultValue: ", ",
                                comment: "Separates the parts of a slideshow summary like “8 images, 5 s, shuffled”")
         return (bits.joined(separator: separator), false)
-    }
-
-    private func iconButton(_ symbol: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .font(.system(size: 18))
-                .frame(minWidth: 44, minHeight: 44)
-                .foregroundStyle(Color.muted)
-                .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
-    }
-
-    /// Like the web app: the first tap turns the bin into a red "Delete" button
-    /// for a few seconds, the second tap deletes.
-    private var deleteButton: some View {
-        Button {
-            if confirmDelete {
-                confirmTask?.cancel()
-                confirmDelete = false
-                Task { await library.delete(show.id) }
-            } else {
-                withAnimation(.easeOut(duration: 0.15)) { confirmDelete = true }
-                confirmTask?.cancel()
-                confirmTask = Task {
-                    try? await Task.sleep(for: .seconds(3.5))
-                    guard !Task.isCancelled else { return }
-                    withAnimation(.easeOut(duration: 0.15)) { confirmDelete = false }
-                }
-            }
-        } label: {
-            if confirmDelete {
-                Text("Delete")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 14)
-                    .frame(minHeight: 44)
-                    .background(Color.danger, in: .rect(cornerRadius: 12))
-            } else {
-                Image(systemName: "trash")
-                    .font(.system(size: 18))
-                    .frame(minWidth: 44, minHeight: 44)
-                    .foregroundStyle(Color.muted)
-                    .contentShape(.rect)
-            }
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(confirmDelete ? Text("Confirm delete \(show.name)") : Text("Delete \(show.name)"))
     }
 }

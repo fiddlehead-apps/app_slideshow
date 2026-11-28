@@ -329,6 +329,11 @@ final class Library {
         switch error {
         case .noAccess:
             PhotoAlbums.noAccessText
+        // A hidden slideshow's name never shows up outside the hidden list.
+        case .gone where s.hidden && s.album != nil:
+            String(localized: "The album of this slideshow can’t be found in Photos anymore. Choose the album again.")
+        case .gone where s.hidden:
+            String(localized: "The folder of this slideshow can’t be opened right now. If it was moved or deleted, choose the folder again.")
         case .gone where s.album != nil:
             String(localized: "The album of “\(s.name)” can’t be found in Photos anymore. Choose the album again.")
         case .gone:

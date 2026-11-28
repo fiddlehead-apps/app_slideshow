@@ -27,7 +27,15 @@ struct RootView: View {
     @State private var waiting: StartView.Waiting?
     @State private var scanTask: Task<Void, Never>?
     @State private var showHelp = false
-    @State private var helpStartsHidden = false
+    /// This window's hidden session: true while the hidden list is open, which only happens
+    /// after Face ID. Going back or leaving the app ends it.
+    @State private var hiddenOpen = false
+    /// An authentication prompt is open; a second request waits for nothing and is dropped.
+    @State private var unlocking = false
+    /// Goes up when the app goes to the background, so a Face ID success that arrives
+    /// afterwards opens or hides nothing.
+    @State private var lockGeneration = 0
+    @State private var askPasscode = false
     @State private var importing = false
     @State private var importFolder = true
     @State private var pickingPhotos = false
@@ -37,19 +45,26 @@ struct RootView: View {
 
     var body: some View {
         ZStack {
-            StartView(library: library, player: player, message: $message, waiting: waiting,
-                      onPick: pick, onStopWaiting: stopWaiting, onOpen: openSaved, onHelp: openHelp, onHidden: openHidden)
-                .accessibilityHidden(player.isOpen)
+            NavigationStack {
+                StartView(library: library, player: player, message: $message, waiting: waiting,
+                          onPick: pick, onStopWaiting: stopWaiting, onOpen: openSaved, onHelp: openHelp,
+                          onHidden: openHidden, onHide: hide)
+                    .navigationDestination(isPresented: $hiddenOpen) {
+                        HiddenView(library: library, message: message, waiting: waiting,
+                                   onStopWaiting: stopWaiting, onOpen: openSaved)
+                    }
+            }
+            .accessibilityHidden(player.isOpen)
 
+            // Above the list, so closing a slideshow started in the hidden list goes back there.
             if player.isOpen {
                 PlayerView(player: player, onPick: pick)
                     .transition(.opacity)
                     .zIndex(1)
             }
 
-            // Keeps a hidden slideshow that is playing out of the app switcher. The list of
-            // hidden slideshows is in the help sheet, which covers itself (see `HelpView`).
-            if scenePhase != .active && showsHiddenContent {
+            // Keeps the hidden list and a hidden slideshow out of the app switcher.
+            if coversHiddenContent {
                 Color.black.ignoresSafeArea().zIndex(2)
             }
         }
@@ -57,10 +72,12 @@ struct RootView: View {
         .fontDesign(.rounded)
         .tint(Color.accent)
         .sheet(isPresented: $showHelp) {
-            HelpView(library: library, startHidden: helpStartsHidden, covered: scenePhase != .active) { show in
-                showHelp = false
-                openSaved(show)
-            }
+            HelpView(library: library)
+        }
+        .alert("Hidden slideshows need a passcode", isPresented: $askPasscode) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Set a passcode in Settings to hide slideshows or see hidden ones. Slideshows hidden earlier, or on your other devices, show up again once a passcode is set.")
         }
         .fileImporter(isPresented: $importing,
                       allowedContentTypes: importFolder ? [.folder] : [.image],
@@ -81,33 +98,89 @@ struct RootView: View {
             begin(items.map { .photo($0) }, origin: .picked)
         }
         .onChange(of: scenePhase) { _, phase in
-            // Leaving the app locks the hidden slideshows again.
-            if phase == .background { showHelp = false }
+            // Leaving the app closes everything hidden; getting back goes through Face ID.
+            // Only the background counts: the Face ID prompt itself makes the app inactive.
+            if phase == .background {
+                lockGeneration += 1
+                if playsHidden { player.close() }
+                hiddenOpen = false
+            }
             if phase == .active { Task { await library.cloud.syncNow() } }
+        }
+        // A slideshow hidden while it plays here, from another window or another device,
+        // closes unless this window's hidden list is open.
+        .onChange(of: playsHiddenWhileLocked) { _, locked in
+            if locked { player.close() }
         }
         .onAppear {
             player.onFailure = { text in message = .init(text: text, isError: true) }
         }
     }
 
-    private var showsHiddenContent: Bool {
-        if showHelp { return true }
-        if player.isOpen, let id = player.showID, library.show(id)?.hidden == true { return true }
-        return false
+    /// The player shows a hidden slideshow.
+    private var playsHidden: Bool {
+        guard player.isOpen, let id = player.showID else { return false }
+        return library.show(id)?.hidden == true
+    }
+
+    private var playsHiddenWhileLocked: Bool { playsHidden && !hiddenOpen }
+
+    private var showsHiddenContent: Bool { hiddenOpen || playsHidden }
+
+    /// On iPhone and iPad the app switcher shows a snapshot of the inactive app, so the cover
+    /// goes up as soon as the app isn't active. On the Mac, switching to another app keeps the
+    /// window visible and must not cover it; only minimizing or hiding does.
+    private var coversHiddenContent: Bool {
+        guard showsHiddenContent else { return false }
+        #if targetEnvironment(macCatalyst)
+        return scenePhase == .background
+        #else
+        return scenePhase != .active
+        #endif
     }
 
     private func openHelp() {
-        helpStartsHidden = false
         showHelp = true
     }
 
-    /// Unlocks the hidden slideshows from the start screen. They open inside the help sheet,
-    /// so the same rules lock them again when the app goes to the background.
-    private func openHidden() {
+    // MARK: Hidden slideshows
+
+    /// Asks for Face ID, Touch ID or the passcode, one prompt at a time. Runs `then` only on
+    /// success, and only if the app hasn't gone to the background meanwhile. Without a passcode
+    /// it explains why nothing happens; cancelling stays silent.
+    private func authenticate(_ reason: String, then: @escaping () -> Void) {
+        guard !unlocking else { return }
+        unlocking = true
+        let generation = lockGeneration
         Task {
-            guard await Unlock.run() else { return }
-            helpStartsHidden = true
-            showHelp = true
+            let outcome = await Unlock.run(reason: reason)
+            unlocking = false
+            switch outcome {
+            case .unlocked:
+                guard generation == lockGeneration else { return }
+                then()
+            case .unavailable:
+                askPasscode = true
+            case .cancelled:
+                break
+            }
+        }
+    }
+
+    /// The Hidden row on the start screen: Face ID every time, whether or not anything is hidden.
+    private func openHidden() {
+        authenticate(String(localized: "Show hidden slideshows")) {
+            message = nil
+            library.notice = nil
+            hiddenOpen = true
+        }
+    }
+
+    /// Hide in a slideshow's "…" menu: Face ID every time, then the slideshow moves to Hidden.
+    private func hide(_ show: Show) {
+        authenticate(String(localized: "Hide a slideshow", comment: "Reason shown in the Face ID / Touch ID prompt")) {
+            withAnimation { library.setHidden(show.id, true) }
+            message = .init(text: String(localized: "Slideshow hidden. Find it under Hidden."))
         }
     }
 
@@ -225,7 +298,8 @@ struct RootView: View {
     }
 
     private func openSaved(_ show: Show) {
-        guard let s = library.show(show.id) else { return }
+        // A quick second tap or a double click opens it only once.
+        guard !player.isOpen, waiting == nil, let s = library.show(show.id) else { return }
         guard s.playsFromCopy else {
             openSource(of: s)
             return

@@ -283,7 +283,7 @@
 				CODE_SIGN_ENTITLEMENTS = "$(SOLA_APP_ENTITLEMENTS)";
 				INFOPLIST_KEY_CFBundleDisplayName = "Sola Slideshow";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.photography";
-				INFOPLIST_KEY_NSFaceIDUsageDescription = "Face ID unlocks your hidden slideshows.";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Face ID protects your hidden slideshows.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "So you can play a whole album from Photos as a slideshow.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -322,7 +322,7 @@
 				CODE_SIGN_ENTITLEMENTS = "$(SOLA_APP_ENTITLEMENTS)";
 				INFOPLIST_KEY_CFBundleDisplayName = "Sola Slideshow";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.photography";
-				INFOPLIST_KEY_NSFaceIDUsageDescription = "Face ID unlocks your hidden slideshows.";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Face ID protects your hidden slideshows.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "So you can play a whole album from Photos as a slideshow.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;

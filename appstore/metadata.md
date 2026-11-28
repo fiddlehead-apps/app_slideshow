@@ -65,7 +65,7 @@ DEINE DIASHOWS
 • Jede Diashow merkt sich ihre Einstellungen und bleibt in deiner Liste.
 • Ordner und Alben laufen direkt aus Dateien und Fotos und zeigen immer den aktuellen Stand.
 • Auf Wunsch behält die App eine verkleinerte Kopie, dann läuft die Diashow auch ohne Ordner oder Album und offline.
-• Diashows lassen sich umbenennen, löschen oder verstecken.
+• Diashows lassen sich umbenennen, löschen oder ausblenden.
 
 DEINE BILDER BLEIBEN BEI DIR
 • Kein Konto, keine Werbung, kein Tracking.
@@ -128,11 +128,11 @@ Anmeldedaten: keine (Haken bei „Anmeldung erforderlich“ weglassen). Kontakt:
 ```
 Keine Anmeldung nötig. „Fotos oder Dateien wählen“ antippen und ein paar Fotos aus der Mediathek wählen; die Diashow startet sofort. Mitte antippen blendet die Bedienelemente ein, das „?“ erklärt die Bedienung.
 
-Versteckte Diashows (dokumentierte Datenschutzfunktion): Eine Diashow in der Liste fünfmal schnell antippen versteckt sie; angezeigt werden sie, indem man in der Hilfe („?“) den Absatz „Privat“ fünfmal antippt und mit Face ID / Touch ID bzw. Gerätecode bestätigt.
+Ausgeblendete Diashows (Datenschutzfunktion, in der Hilfe beschrieben): Über das „…“-Menü einer Diashow wählt man „Ausblenden“ und bestätigt mit Face ID / Touch ID bzw. Gerätecode. Ausgeblendete Diashows öffnet die Zeile „Ausgeblendet“ unten auf der Startseite, ebenfalls nach Face ID / Touch ID bzw. Gerätecode – jedes Mal, auch wenn nichts ausgeblendet ist. Ohne Gerätecode erklärt ein Hinweis, dass einer nötig ist. Wer die App verlässt, schließt ausgeblendete Diashows.
 
 iCloud-Sync ist standardmäßig aus und wird in der Hilfe („?“) eingeschaltet.
 
-English: No sign-in needed. Tap "Pick photos or files", choose a few photos and the slideshow starts. Tap the center to show the controls; "?" explains everything. Hidden slideshows (a documented privacy feature): tapping a slideshow five times quickly hides it; to see hidden slideshows, open help ("?"), tap the "Private" paragraph five times and confirm with Face ID / Touch ID or the device passcode. iCloud sync is off by default.
+English: No sign-in needed. Tap "Pick photos or files", choose a few photos and the slideshow starts. Tap the center to show the controls; "?" explains everything. Hidden slideshows (a privacy feature described in help): choose Hide in a slideshow's "…" menu and confirm with Face ID / Touch ID or the device passcode. The "Hidden" row at the bottom of the start screen opens the hidden slideshows, also after Face ID / Touch ID or the passcode, every time, even when nothing is hidden. Without a device passcode an alert explains that one is needed. Leaving the app closes hidden slideshows. iCloud sync is off by default.
 ```
 
 ## Screenshots

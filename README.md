@@ -12,8 +12,11 @@ dependencies, iPhone, iPad and Mac (Mac Catalyst), iOS 18 and later, English and
   database.
 - Folders and albums play straight from Files or Photos. A slideshow can keep downsized
   copies on the device; picked single photos/files always do.
-- Every slideshow started lands in "Your slideshows" with its own settings. Slideshows
-  can be hidden and are then shown only after Face ID or the device passcode.
+- Every slideshow started lands in "Your slideshows" with its own settings. A slideshow's
+  "…" menu can hide it; hidden slideshows are under the "Hidden" row on the start screen.
+  Hiding and opening them ask for Face ID, Touch ID or the device passcode every time
+  (design: `docs/designs/visible-entry-hidden-slideshows.md`, shared rules:
+  `../sola-common/hidden-items.md`).
 
 ```text
 SolaSlideshowApp ─ RootView (one per window)
@@ -95,7 +98,7 @@ SolaSlideshowApp ─ RootView (one per window)
 - tools: [./tools/README.md](./tools/README.md) – `make_icon.py`, regenerates the 1024 px
   app icon.
 - SolaSlideshowTests – unit tests (Swift Testing): decoding of old lists (`Models`),
-  `Show.merged`, `CopyQueue`, `Library.match`. No contract file (tests only).
+  `Show.merged`, `CopyQueue`, `Library.match`, `Unlock.outcome`. No contract file (tests only).
 - Config – `Config.xcconfig` (bundle ID, team, iCloud switch), `SolaSlideshow-Info.plist`
   (`SolaCloudKitContainer`), entitlements for iCloud and the Mac sandbox. No source code.
   `SolaSlideshow-Info.plist` always declares `UIBackgroundModes = remote-notification`,
@@ -115,9 +118,11 @@ SolaSlideshowApp ─ RootView (one per window)
 - `library.json` is backed up at every start. If neither it nor the backup can be read,
   nothing is written while the device is locked; afterwards the unreadable file is kept as
   `library.damaged.json`.
-- The list of hidden slideshows opens only after Face ID/Touch ID or the device passcode,
-  and leaving the app locks it again. Hidden content is covered in the app switcher. A
-  hidden slideshow that is already playing keeps playing when the user returns.
+- Hiding a slideshow and opening the hidden list ask for Face ID/Touch ID or the device
+  passcode every time; there are no secret gestures. Going to the background closes the
+  hidden list and a hidden slideshow that is playing (on the Mac: minimizing or hiding,
+  not switching apps). On iPhone and iPad hidden content is covered in the app switcher.
+  Messages outside the hidden list never show a hidden slideshow's name.
 - English is the source language; every UI string goes through the string catalogs.
 
 ## Global Side Effects

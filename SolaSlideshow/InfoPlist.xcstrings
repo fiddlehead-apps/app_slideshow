@@ -41,13 +41,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Face ID entsperrt deine versteckten Diashows."
+            "value" : "Face ID schützt deine ausgeblendeten Diashows."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Face ID unlocks your hidden slideshows."
+            "value" : "Face ID protects your hidden slideshows."
           }
         }
       }

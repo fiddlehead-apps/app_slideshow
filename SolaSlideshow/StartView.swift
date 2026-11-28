@@ -13,6 +13,7 @@ struct StartView: View {
     var onOpen: (Show) -> Void
     var onHelp: () -> Void
     var onHidden: () -> Void
+    var onHide: (Show) -> Void
 
     struct Message: Equatable {
         var text: String
@@ -24,8 +25,6 @@ struct StartView: View {
         var text: String
         var since: Date
     }
-
-    @State private var hideCandidate: Show?
 
     var body: some View {
         let shows = library.list(hidden: false)
@@ -72,7 +71,7 @@ struct StartView: View {
                 .disabled(waiting != nil)
                 .opacity(waiting != nil ? 0.45 : 1)
 
-                if let waiting { waitCard(waiting) }
+                if let waiting { WaitCard(waiting: waiting, onStop: onStopWaiting).padding(.top, 18) }
 
                 if let m = message ?? library.notice.map({ Message(text: $0, isError: true) }) {
                     Text(m.text)
@@ -85,13 +84,14 @@ struct StartView: View {
 
                 if !shows.isEmpty { librarySection(shows) }
 
-                // Tapping this line five times asks for Face ID and opens the hidden slideshows.
+                // Always here and always the same, also with an empty list.
+                HiddenRow(action: onHidden)
+                    .padding(.top, shows.isEmpty ? 26 : 18)
+
                 Text(library.cloud.isOn ? "Synced with your iCloud. Nothing else is uploaded." : "Images stay on this device. Nothing is uploaded.")
                     .font(.system(size: 14))
                     .foregroundStyle(Color.muted)
-                    .contentShape(.rect)
-                    .onMultiTap(5, window: .milliseconds(1200), reached: onHidden)
-                    .padding(.top, 26)
+                    .padding(.top, 14)
             }
             .frame(maxWidth: 420, alignment: .leading)
             .padding(.horizontal, 22)
@@ -114,42 +114,7 @@ struct StartView: View {
             .padding(.top, 4)
             .accessibilityLabel("Help")
         }
-        .confirmationDialog("Hide this slideshow?", isPresented: Binding(get: { hideCandidate != nil },
-                                                                           set: { if !$0 { hideCandidate = nil } }),
-                            titleVisibility: .visible, presenting: hideCandidate) { s in
-            Button("Move “\(s.name)” to hidden") {
-                withAnimation { library.setHidden(s.id, true) }
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: { _ in
-            Text("It disappears from this list and only shows up in the hidden slideshows.")
-        }
-    }
-
-    private func waitCard(_ w: Waiting) -> some View {
-        HStack(alignment: .top, spacing: 14) {
-            ProgressView().tint(Color.accent).padding(.top, 1)
-            VStack(alignment: .leading, spacing: 6) {
-                TimelineView(.periodic(from: w.since, by: 1)) { ctx in
-                    let s = Int(ctx.date.timeIntervalSince(w.since))
-                    Text(w.title + (s >= 3 ? "  \(s / 60):" + String(format: "%02d", s % 60) : ""))
-                        .font(.system(size: 16, weight: .semibold).monospacedDigit())
-                }
-                Text(w.text)
-                    .font(.system(size: 15))
-                    .lineSpacing(2)
-                    .foregroundStyle(Color.muted)
-                Button("Stop waiting", action: onStopWaiting)
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(Color.accent)
-                    .padding(.top, 4)
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(16)
-        .background(Color.surface, in: .rect(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Color.line, lineWidth: 1.5))
-        .padding(.top, 18)
+        .toolbar(.hidden, for: .navigationBar)
     }
 
     private func librarySection(_ shows: [Show]) -> some View {
@@ -161,7 +126,7 @@ struct StartView: View {
                 .accessibilityAddTraits(.isHeader)
             ForEach(Array(shows.enumerated()), id: \.element.id) { i, s in
                 if i > 0 { Rectangle().fill(Color.line).frame(height: 1) }
-                ShowRow(show: s, library: library, onOpen: onOpen) { hideCandidate = $0 }
+                ShowRow(show: s, library: library, onOpen: onOpen, onHide: onHide)
             }
             let total = library.usage(hidden: false)
             if total > 0 {
@@ -172,5 +137,37 @@ struct StartView: View {
             }
         }
         .padding(.top, 36)
+    }
+}
+
+/// The note while a folder or album is read, with the time so far and a way to stop.
+/// Shown on the start screen and in the hidden list.
+struct WaitCard: View {
+    let waiting: StartView.Waiting
+    var onStop: () -> Void
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 14) {
+            ProgressView().tint(Color.accent).padding(.top, 1)
+            VStack(alignment: .leading, spacing: 6) {
+                TimelineView(.periodic(from: waiting.since, by: 1)) { ctx in
+                    let s = Int(ctx.date.timeIntervalSince(waiting.since))
+                    Text(waiting.title + (s >= 3 ? "  \(s / 60):" + String(format: "%02d", s % 60) : ""))
+                        .font(.system(size: 16, weight: .semibold).monospacedDigit())
+                }
+                Text(waiting.text)
+                    .font(.system(size: 15))
+                    .lineSpacing(2)
+                    .foregroundStyle(Color.muted)
+                Button("Stop waiting", action: onStop)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Color.accent)
+                    .padding(.top, 4)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(16)
+        .background(Color.surface, in: .rect(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Color.line, lineWidth: 1.5))
     }
 }

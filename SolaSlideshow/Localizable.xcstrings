@@ -160,6 +160,17 @@
         }
       }
     },
+    "Asks for Face ID, Touch ID or your passcode." : {
+      "comment" : "VoiceOver hint of the Hidden row on the start screen",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fragt nach Face ID, Touch ID oder deinem Code."
+          }
+        }
+      }
+    },
     "Cancel" : {
       "localizations" : {
         "de" : {
@@ -244,17 +255,6 @@
         }
       }
     },
-    "Confirm delete %@" : {
-      "comment" : "Accessibility label of the red Delete button; %@ is the slideshow name",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ wirklich löschen"
-          }
-        }
-      }
-    },
     "Copies" : {
       "comment" : "Help heading",
       "localizations" : {
@@ -309,23 +309,12 @@
       }
     },
     "Delete" : {
-      "comment" : "Context menu item and the red confirm button that replaces the bin",
+      "comment" : "Menu item that deletes a slideshow (asks first)",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Löschen"
-          }
-        }
-      }
-    },
-    "Delete %@" : {
-      "comment" : "Accessibility label of the bin button; %@ is the slideshow name",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ löschen"
           }
         }
       }
@@ -407,13 +396,13 @@
         }
       }
     },
-    "Every slideshow you start appears on the start screen and plays again with one tap. A folder or an album plays straight from Files or Photos, so it always shows what is in there now. Choosing the same folder or album again opens its slideshow instead of adding a second one. Use the pencil to rename a slideshow and the bin to delete it." : {
+    "Every slideshow you start appears on the start screen and plays again with one tap. A folder or an album plays straight from Files or Photos, so it always shows what is in there now. Choosing the same folder or album again opens its slideshow instead of adding a second one, unless that slideshow is hidden. Tap **…** next to a slideshow to rename, hide or delete it." : {
       "comment" : "Help text",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jede Diashow, die du startest, erscheint auf der Startseite und läuft mit einem Tipp wieder an. Ein Ordner oder ein Album wird direkt aus Dateien bzw. Fotos abgespielt und zeigt deshalb immer, was gerade darin ist. Wählst du denselben Ordner oder dasselbe Album noch einmal, öffnet sich seine Diashow, statt eine zweite anzulegen. Mit dem Stift benennst du eine Diashow um, mit dem Papierkorb löschst du sie."
+            "value" : "Jede Diashow, die du startest, erscheint auf der Startseite und läuft mit einem Tipp wieder an. Ein Ordner oder ein Album wird direkt aus Dateien bzw. Fotos abgespielt und zeigt deshalb immer, was gerade darin ist. Wählst du denselben Ordner oder dasselbe Album noch einmal, öffnet sich seine Diashow, statt eine zweite anzulegen – außer diese Diashow ist ausgeblendet. Tippe neben einer Diashow auf **…**, um sie umzubenennen, auszublenden oder zu löschen."
           }
         }
       }
@@ -462,24 +451,57 @@
         }
       }
     },
-    "Hidden slideshows" : {
-      "comment" : "Title of the list behind Face ID",
+    "Hidden" : {
+      "comment" : "Row on the start screen that opens the hidden slideshows",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Versteckte Diashows"
+            "value" : "Ausgeblendet"
           }
         }
       }
     },
-    "Hide this slideshow?" : {
-      "comment" : "Title of the dialog after tapping a slideshow five times",
+    "Hidden slideshows" : {
+      "comment" : "Title of the hidden list, Help heading, and VoiceOver label of the Hidden row",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Diashow verstecken?"
+            "value" : "Ausgeblendete Diashows"
+          }
+        }
+      }
+    },
+    "Hidden slideshows need a passcode" : {
+      "comment" : "Title of the alert shown when the device has no passcode",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgeblendete Diashows brauchen einen Code"
+          }
+        }
+      }
+    },
+    "Hide" : {
+      "comment" : "Menu item: moves the slideshow to Hidden after Face ID, Touch ID or the passcode",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausblenden"
+          }
+        }
+      }
+    },
+    "Hide a slideshow" : {
+      "comment" : "Reason shown in the Face ID / Touch ID prompt",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Diashow ausblenden"
           }
         }
       }
@@ -513,16 +535,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die Bilder bleiben auf diesem Gerät. Nichts wird hochgeladen."
-          }
-        }
-      }
-    },
-    "It disappears from this list and only shows up in the hidden slideshows." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sie verschwindet aus dieser Liste und ist nur noch bei den versteckten Diashows zu sehen."
           }
         }
       }
@@ -658,6 +670,17 @@
         }
       }
     },
+    "More actions for %@" : {
+      "comment" : "Accessibility label of the … menu button of a slideshow; %@ is the slideshow name",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weitere Aktionen für „%@“"
+          }
+        }
+      }
+    },
     "My albums" : {
       "comment" : "Section in the album list: albums the user made in Photos",
       "localizations" : {
@@ -687,6 +710,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Von „%@“ konnte keine Kopie angelegt werden: Keines der Bilder ließ sich lesen."
+          }
+        }
+      }
+    },
+    "No hidden slideshows. To hide one, choose Hide in its … menu." : {
+      "comment" : "Empty list of hidden slideshows",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine ausgeblendeten Diashows. Wähle im …-Menü einer Diashow „Ausblenden“."
           }
         }
       }
@@ -741,6 +775,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aus, solange du es nicht einschaltest. Dann werden die Diashows mit Kopie und die Einstellungen für neue Diashows über deine private iCloud-Datenbank mit deinen Geräten mit demselben Apple Account synchronisiert. Eine Diashow ohne Kopie bleibt auf dem Gerät, das ihren Ordner oder ihr Album hat. Die Kopien zählen zu deinem iCloud-Speicher."
+          }
+        }
+      }
+    },
+    "OK" : {
+      "comment" : "Button that closes an alert",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
           }
         }
       }
@@ -887,55 +932,12 @@
         }
       }
     },
-    "Move “%@” to hidden" : {
-      "comment" : "Confirm button; %@ is the slideshow name",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„%@“ verstecken"
-          }
-        }
-      }
-    },
-    "Move %@ back to Your slideshows" : {
-      "comment" : "Accessibility label of the eye button in the hidden list; %@ is the slideshow name",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ zurück zu „Deine Diashows“"
-          }
-        }
-      }
-    },
-    "Move to Your slideshows" : {
-      "comment" : "Context menu item in the hidden list",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zurück zu „Deine Diashows“"
-          }
-        }
-      }
-    },
     "Next image" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nächstes Bild"
-          }
-        }
-      }
-    },
-    "No hidden slideshows yet. Tap a slideshow on the start screen five times to hide it." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noch keine versteckten Diashows. Tippe auf der Startseite fünfmal auf eine Diashow, um sie zu verstecken."
           }
         }
       }
@@ -1035,7 +1037,7 @@
       }
     },
     "Private" : {
-      "comment" : "Help heading. Tapping its paragraph five times opens the hidden slideshows, so keep it a short, ordinary heading",
+      "comment" : "Help heading",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1057,23 +1059,12 @@
       }
     },
     "Rename" : {
-      "comment" : "Context menu item",
+      "comment" : "Menu item",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Umbenennen"
-          }
-        }
-      }
-    },
-    "Rename %@" : {
-      "comment" : "Accessibility label of the pencil button; %@ is the slideshow name",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ umbenennen"
           }
         }
       }
@@ -1131,6 +1122,17 @@
         }
       }
     },
+    "Set a passcode in Settings to hide slideshows or see hidden ones. Slideshows hidden earlier, or on your other devices, show up again once a passcode is set." : {
+      "comment" : "Message of the alert shown when the device has no passcode",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lege in den Einstellungen einen Code fest, um Diashows auszublenden oder ausgeblendete anzusehen. Diashows, die du früher oder auf deinen anderen Geräten ausgeblendet hast, erscheinen wieder, sobald ein Code festgelegt ist."
+          }
+        }
+      }
+    },
     "Settings" : {
       "comment" : "Player settings button, sheet title and help heading",
       "localizations" : {
@@ -1170,7 +1172,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Versteckte Diashows anzeigen"
+            "value" : "Ausgeblendete Diashows anzeigen"
           }
         }
       }
@@ -1204,6 +1206,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diashow"
+          }
+        }
+      }
+    },
+    "Slideshow hidden. Find it under Hidden." : {
+      "comment" : "Message on the start screen after hiding a slideshow",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diashow ausgeblendet. Du findest sie unter „Ausgeblendet“."
           }
         }
       }
@@ -1376,6 +1389,17 @@
         }
       }
     },
+    "The album of this slideshow can’t be found in Photos anymore. Choose the album again." : {
+      "comment" : "Error for a hidden slideshow, which leaves out its name",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Album dieser Diashow ist in Fotos nicht mehr zu finden. Wähle das Album noch einmal."
+          }
+        }
+      }
+    },
     "The album of “%@” can’t be found in Photos anymore. Choose the album again." : {
       "comment" : "%@ is the slideshow name",
       "localizations" : {
@@ -1383,6 +1407,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Das Album von „%@“ ist in Fotos nicht mehr zu finden. Wähle das Album noch einmal."
+          }
+        }
+      }
+    },
+    "The folder of this slideshow can’t be opened right now. If it was moved or deleted, choose the folder again." : {
+      "comment" : "Error for a hidden slideshow, which leaves out its name",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Ordner dieser Diashow lässt sich gerade nicht öffnen. Wurde er verschoben oder gelöscht, wähle den Ordner noch einmal."
           }
         }
       }
@@ -1494,6 +1529,17 @@
         }
       }
     },
+    "To keep a slideshow out of your list, tap **…** and choose **Hide**. Hidden slideshows are under **Hidden** at the bottom of the start screen. Hiding and opening them asks for Face ID, Touch ID or your passcode every time, and leaving the app closes them. Someone who knows your passcode can open them too." : {
+      "comment" : "Help text",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soll eine Diashow nicht in deiner Liste stehen, tippe auf **…** und wähle **Ausblenden**. Ausgeblendete Diashows findest du unter **Ausgeblendet** unten auf der Startseite. Ausblenden und Öffnen fragen jedes Mal nach Face ID, Touch ID oder deinem Code, und wenn du die App verlässt, werden sie geschlossen. Wer deinen Code kennt, kann sie ebenfalls öffnen."
+          }
+        }
+      }
+    },
     "Turn on **Keep a copy on this device** in a slideshow’s settings and the app saves its images at screen size. The slideshow then plays without the folder or album, also offline, and shows the images as they were when the copy was made. Photos and files you pick one by one are always saved this way, because they can’t be opened again later. The list shows how much space each copy takes; **Delete copy** frees it, and **Update copy** in the settings makes it again from what is in the folder or album now." : {
       "comment" : "Help text. Bold parts must match the switch and button titles",
       "localizations" : {
@@ -1501,6 +1547,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Schalte in den Einstellungen einer Diashow **Kopie auf diesem Gerät behalten** ein, dann speichert die App ihre Bilder in Bildschirmgröße. Die Diashow läuft danach ohne den Ordner oder das Album, auch offline, und zeigt die Bilder so, wie sie beim Kopieren waren. Fotos und Dateien, die du einzeln auswählst, werden immer so gespeichert, weil sie sich später nicht noch einmal öffnen lassen. Die Liste zeigt, wie viel Platz jede Kopie belegt; **Kopie löschen** gibt ihn frei, und **Kopie aktualisieren** in den Einstellungen legt sie aus dem aktuellen Inhalt des Ordners oder Albums neu an."
+          }
+        }
+      }
+    },
+    "Unhide" : {
+      "comment" : "Menu item in the hidden list: moves the slideshow back to Your slideshows",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einblenden"
           }
         }
       }
