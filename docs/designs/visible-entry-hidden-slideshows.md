@@ -55,7 +55,7 @@ Three weaknesses of today's design become more visible once the feature is easy 
 *   **You stay in the hidden area.** The hidden list opens on the start screen, not in Help. Playing, closing, renaming, deleting and unhiding a hidden slideshow return to the hidden list.
 *   **Leaving the app closes everything hidden.** When the app goes to the background, the hidden list closes, a hidden slideshow that is playing closes, and dialogs about hidden slideshows close. Getting back goes through the Hidden row.
     *   On iPhone and iPad, the black cover keeps hidden content out of the app switcher, as today.
-    *   On the Mac, only minimizing or hiding the window counts as leaving. Switching to another app while the slideshow stays visible neither closes nor covers it.
+    *   On the Mac, only hiding the app (Cmd-H) or minimizing a window counts as leaving. Switching to another app, or to another desktop while the slideshow runs full screen, neither closes it nor stops it. Minimizing any window closes hidden content in all of the app's windows.
 *   **Each window has its own lock.** On iPad and Mac, unlocking the hidden list in one window doesn't unlock another. A slideshow that gets hidden while it plays in a window without an unlocked hidden list closes, whether it was hidden in another window or on another device.
 *   **Hidden names stay in the hidden area.** No message or dialog outside the hidden list shows a hidden slideshow's name. Error messages about a hidden slideshow leave the name out.
 *   **No double opens.** Without the tap counting, a quick second tap or a double click on the Mac must not open the slideshow twice.
@@ -80,7 +80,7 @@ Three weaknesses of today's design become more visible once the feature is easy 
 
 ## Open Questions
 
-*   **How Mac Catalyst reports the window state.** The Mac rules assume that minimizing or hiding the window puts the scene in the background, and that clicking into another app leaves it active or only inactive. The implementation is built on this assumption and is checked on a real Mac afterwards (see the Verification Plan). If minimizing doesn't reach the background, the Mac needs a different signal.
+*   ~~**How Mac Catalyst reports the window state.**~~ Settled by TestFlight testing (2026-11-30): a full-screen window on another desktop goes to the background too, so "background" can't tell it from minimizing. The Mac now listens for AppKit's `NSApplicationDidHideNotification` and `NSWindowDidMiniaturizeNotification` instead. The original assumption was: the Mac rules assume that minimizing or hiding the window puts the scene in the background, and that clicking into another app leaves it active or only inactive. The implementation is built on this assumption and is checked on a real Mac afterwards (see the Verification Plan). If minimizing doesn't reach the background, the Mac needs a different signal.
 
 ## Critical User Journeys (CUJs)
 
@@ -105,8 +105,8 @@ Three weaknesses of today's design become more visible once the feature is easy 
 ### CUJ 4: Mac, switching apps
 
 *   **Given**: "Holiday" plays from the hidden list in a window on the Mac.
-*   **When**: You click into another app, then back. Later you minimize the window and restore it.
-*   **Then**: Clicking into another app changes nothing: the slideshow keeps playing and is never covered. After minimizing, the restored window shows the start screen.
+*   **When**: You click into another app, then back. You switch to another desktop while the slideshow runs full screen, then back. Later you minimize the window and restore it.
+*   **Then**: Clicking into another app or switching desktops changes nothing: the slideshow keeps playing. After minimizing, the restored window shows the start screen.
 
 ### CUJ 5: No passcode
 
@@ -173,7 +173,7 @@ The Face ID prompt makes the scene inactive, not background, so neither the lock
 
 ### Leaving the app
 
-On `scenePhase == .background`, `RootView`:
+On iPhone and iPad on `scenePhase == .background`, and on the Mac on AppKit's `NSApplicationDidHideNotification` (Cmd-H) or `NSWindowDidMiniaturizeNotification` (any window minimized), `RootView.lockHidden()`:
 
 1.  increases `lockGeneration`;
 2.  closes the player if it shows a hidden slideshow;
@@ -182,7 +182,7 @@ On `scenePhase == .background`, `RootView`:
 The cover condition differs by platform:
 
 *   **iPhone and iPad:** `scenePhase != .active && showsHiddenContent`, as today, so the app-switcher snapshot is black.
-*   **Mac:** `scenePhase == .background && showsHiddenContent`. Losing focus never covers.
+*   **Mac:** `scenePhase == .background && showsHiddenContent`. Losing focus never covers. A full-screen window on another desktop is in the background, so it is covered there (for example in Mission Control) but keeps playing, and shows again when you switch back.
 
 ### The row and its menu
 
@@ -395,7 +395,7 @@ All new and changed texts follow `../sola-common/glossary.md`. German strings th
     5.  A simulator without enrolled Face ID and without a passcode shows the passcode alert for the row and for Hide.
     6.  Playing from the hidden list and closing returns to the hidden list; Unhide moves the slideshow back.
     7.  iPhone: going to the Home Screen while the hidden list or a hidden slideshow is open shows black in the app switcher and the start screen on return.
-    8.  Mac: clicking into another app keeps a hidden slideshow playing and uncovered; minimizing and Cmd-H close it.
+    8.  Mac: clicking into another app, and switching desktops away from a full-screen slideshow and back, keep a hidden slideshow playing; minimizing and Cmd-H close it.
     9.  A hidden folder slideshow whose folder is gone shows a message without its name.
     10. No German screen says "versteckt".
 

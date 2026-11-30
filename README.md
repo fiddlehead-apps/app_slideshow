@@ -129,8 +129,8 @@ SolaSlideshowApp ─ RootView (one per window)
   `library.damaged.json`.
 - Hiding a slideshow and opening the hidden list ask for Face ID/Touch ID or the device
   passcode every time; there are no secret gestures. Going to the background closes the
-  hidden list and a hidden slideshow that is playing (on the Mac: minimizing or hiding,
-  not switching apps). On iPhone and iPad hidden content is covered in the app switcher.
+  hidden list and a hidden slideshow that is playing (on the Mac: hiding the app or
+  minimizing a window, not switching apps or desktops). On iPhone and iPad hidden content is covered in the app switcher.
   Messages outside the hidden list never show a hidden slideshow's name.
 - English is the source language; every UI string goes through the string catalogs.
 

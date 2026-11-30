@@ -318,8 +318,12 @@ These follow the shared principles in `../sola-common/hidden-items.md`; the desi
   need a passcode"; `cancelled` shows nothing. Unhide in the open hidden list doesn't ask.
 - The window's hidden session is `hiddenOpen`, true only while `HiddenView` is pushed after
   a successful unlock. Each window has its own.
-- Going to the background (only `.background`, so the Face ID prompt itself doesn't count)
-  closes a playing hidden slideshow and pops the hidden list (`[SolaSlideshowApp.swift:RootView.body]`).
+- Leaving the app closes a playing hidden slideshow and pops the hidden list
+  (`[SolaSlideshowApp.swift:lockHidden]`). On iPhone and iPad that is going to the
+  background (only `.background`, so the Face ID prompt itself doesn't count). On the Mac a
+  full-screen window on another desktop is in the background too, so there it is only
+  AppKit's `NSApplicationDidHideNotification` (Cmd-H) or `NSWindowDidMiniaturizeNotification`;
+  the latter doesn't say which window, so minimizing any window locks all of them.
 - A slideshow that is hidden while it plays in a window whose hidden list isn't open
   closes, wherever it was hidden (`playsHiddenWhileLocked`).
 - Closing a slideshow started in the hidden list returns to the hidden list, because the

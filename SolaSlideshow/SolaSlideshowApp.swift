@@ -100,13 +100,23 @@ struct RootView: View {
         .onChange(of: scenePhase) { _, phase in
             // Leaving the app closes everything hidden; getting back goes through Face ID.
             // Only the background counts: the Face ID prompt itself makes the app inactive.
-            if phase == .background {
-                lockGeneration += 1
-                if playsHidden { player.close() }
-                hiddenOpen = false
-            }
+            // On the Mac a window on another desktop is in the background too, so there
+            // only hiding the app or minimizing a window counts (below).
+            #if !targetEnvironment(macCatalyst)
+            if phase == .background { lockHidden() }
+            #endif
             if phase == .active { Task { await library.cloud.syncNow() } }
         }
+        #if targetEnvironment(macCatalyst)
+        // AppKit's notifications reach a Catalyst app's default center. They don't say which
+        // window was minimized, so minimizing any window closes hidden content in all of them.
+        .onReceive(NotificationCenter.default.publisher(for: Notification.Name("NSApplicationDidHideNotification"))) { _ in
+            lockHidden()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: Notification.Name("NSWindowDidMiniaturizeNotification"))) { _ in
+            lockHidden()
+        }
+        #endif
         // A slideshow hidden while it plays here, from another window or another device,
         // closes unless this window's hidden list is open.
         .onChange(of: playsHiddenWhileLocked) { _, locked in
@@ -119,6 +129,14 @@ struct RootView: View {
         .onAppear {
             player.onFailure = { text in message = .init(text: text, isError: true) }
         }
+    }
+
+    /// Closes the hidden list and a hidden slideshow that is playing, and drops a Face ID
+    /// success that is still on its way.
+    private func lockHidden() {
+        lockGeneration += 1
+        if playsHidden { player.close() }
+        hiddenOpen = false
     }
 
     /// The player shows a hidden slideshow.
