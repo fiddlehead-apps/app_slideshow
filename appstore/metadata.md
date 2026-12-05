@@ -72,7 +72,7 @@ fastlane select_build build:<nummer> platform:mac   # Build der Mac-Version zuwe
 fastlane status                         # Versionen, Zustand, zugewiesener Build, letzte Uploads
 ```
 
-Nichts davon reicht zur Prüfung ein. Nicht über die API: App-Datenschutz („Daten werden nicht erfasst“), Preis und Verfügbarkeit – die bleiben in App Store Connect.
+Nichts davon reicht zur Prüfung ein. `fastlane pricing` setzt einmalig „kostenlos, alle Länder“. Nicht über die API: App-Datenschutz („Daten werden nicht erfasst“) – der bleibt in App Store Connect.
 
 ## Vor dem Einreichen
 
@@ -81,12 +81,12 @@ Erledigt (5.12.2026):
 - [x] Texte, Kategorien, Copyright, Altersfreigabe, Rechte an Inhalten, Prüfungshinweise und Screenshots für iOS und Mac, Deutsch und Englisch (`fastlane metadata`, `fastlane metadata platform:mac`). Veröffentlichung: manuell.
 - [x] Build **1.0 (202611301234)** für iOS und Mac zugewiesen. Gebaut aus `49b3143` (PR #4); seitdem hat sich nur Debug-Code für Screenshots geändert.
 - [x] Datenschutzerklärung auf fiddlehead.eu mit Anschrift.
+- [x] Preise und Verfügbarkeit: kostenlos (Basisland Deutschland), alle 175 Länder und Regionen, neue automatisch (über die API, wie bei Sola Geburtstage).
 
 Noch in App Store Connect:
 
 1. **App-Datenschutz:** „Daten werden nicht erfasst“ → Veröffentlichen.
-2. **Preise und Verfügbarkeit:** kostenlos, alle Länder.
-3. **CloudKit-Schema auf Production deployen** (CloudKit Console → `iCloud.eu.fiddlehead.sola.slideshow` → Deploy Schema Changes), falls noch nicht geschehen. Sonst kann der iCloud-Sync im App-Store-Build nichts speichern.
-4. In TestFlight kurz prüfen (iPhone und Mac), dann iOS- und Mac-Version „Zur Prüfung hinzufügen“.
+2. **CloudKit-Schema auf Production deployen** (CloudKit Console → `iCloud.eu.fiddlehead.sola.slideshow` → Deploy Schema Changes), falls noch nicht geschehen. Sonst kann der iCloud-Sync im App-Store-Build nichts speichern.
+3. In TestFlight kurz prüfen (iPhone und Mac), dann iOS- und Mac-Version „Zur Prüfung hinzufügen“.
 
-Nach der Freigabe: App-Store-Link auf fiddlehead.eu eintragen (`sola-slideshow/index.md`) und `git tag v1.0 49b3143 && git push origin v1.0`.
+Nach der Freigabe: App-Store-Link auf fiddlehead.eu eintragen (`appstore:` in `_data/apps.yml`, Eintrag `sola-slideshow`) und `git tag v1.0 49b3143 && git push origin v1.0`.
