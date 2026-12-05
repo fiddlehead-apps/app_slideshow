@@ -1,0 +1,1 @@
+photo,picture,frame,folder,fullscreen,shuffle,crossfade,gallery,presentation,images,mac,ipad

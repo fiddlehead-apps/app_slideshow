@@ -1,0 +1,22 @@
+Sola Slideshow shows your photos as a calm, beautiful full-screen slideshow.
+
+Choose a folder in the Files app – iCloud Drive, On My iPhone or any other location – and every image in it and its subfolders plays in order. Or play a whole album from the Photos app, or pick individual photos from your library.
+
+THE WAY YOU LIKE IT
+• Time per image from 3 seconds to 1 hour, or a time of your own.
+• Shuffle, crossfade and fill the screen.
+• A subtle progress bar, if you want one.
+• Tap or swipe to go forward and back; on iPad, use the keyboard too.
+• The screen stays on while the slideshow plays – perfect as a digital photo frame.
+
+YOUR SLIDESHOWS
+• Each slideshow remembers its settings and stays in your list.
+• Folders and albums play straight from Files and Photos and always show what is in them now.
+• If you like, the app keeps a resized copy, so the slideshow also plays without the folder or album, and offline.
+• Rename, delete or hide slideshows.
+
+YOUR PICTURES STAY WITH YOU
+• No account, no ads, no tracking.
+• Everything stays on your device. Sync through your own iCloud only if you turn it on.
+
+For iPhone, iPad and Mac. Sola Slideshow is free and open source.

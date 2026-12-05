@@ -131,9 +131,18 @@ struct RootView: View {
         }
         #if DEBUG
         // App Store screenshots: `-demoScreen settings` opens the top slideshow with its
-        // settings once the demo slideshows are there (see DemoData).
+        // settings once the demo slideshows are there (see DemoData), `-demoScreen play` only
+        // plays it. On the Mac, `-demoWindow 720x830` sets the window size in points.
         .task {
-            guard UserDefaults.standard.string(forKey: "demoScreen") == "settings" else { return }
+            #if targetEnvironment(macCatalyst)
+            if let size = UserDefaults.standard.string(forKey: "demoWindow")?.split(separator: "x").compactMap({ Double($0) }),
+               size.count == 2,
+               let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first {
+                scene.requestGeometryUpdate(.Mac(systemFrame: CGRect(x: 200, y: 120, width: size[0], height: size[1])))
+            }
+            #endif
+            let screen = UserDefaults.standard.string(forKey: "demoScreen")
+            guard screen == "settings" || screen == "play" else { return }
             while library.list(hidden: false).isEmpty || library.isBusy {
                 try? await Task.sleep(for: .milliseconds(300))
             }
@@ -142,7 +151,7 @@ struct RootView: View {
             // A folder is read first; the player opens once that is done.
             for _ in 0..<50 where !player.isOpen { try? await Task.sleep(for: .milliseconds(200)) }
             try? await Task.sleep(for: .seconds(1))
-            player.sheetOpen = true
+            if screen == "settings" { player.sheetOpen = true }
         }
         #endif
     }
