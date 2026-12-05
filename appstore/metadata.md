@@ -27,137 +27,66 @@ Datenschutzangaben: „Daten werden nicht erfasst“ („Data Not Collected“).
 
 Alle Fragen „Nein/Keine“ → 4+. Die App zeigt nur Bilder, die die Nutzerin bzw. der Nutzer selbst auswählt.
 
-## Deutsch
+## Texte, Screenshots, Prüfungshinweise
 
-**Name** (12/30)
+Die Texte liegen als einzelne Dateien im fastlane-Format, eine Datei pro Feld und Sprache. Sie sind die einzige Quelle: hier ändern, dann hochladen. `fastlane check` prüft die Zeichenlimits und die Screenshots (Größe, kein Alphakanal).
 
-Sola Diashow
+| Was | Datei |
+| --- | --- |
+| Name (30 Zeichen) | `metadata/<sprache>/name.txt` |
+| Untertitel (30) | `metadata/<sprache>/subtitle.txt` |
+| Werbetext (170) | `metadata/<sprache>/promotional_text.txt` |
+| Keywords (100 Bytes) | `metadata/<sprache>/keywords.txt` |
+| Beschreibung (4000) | `metadata/<sprache>/description.txt` |
+| Support-, Marketing-, Datenschutz-URL | `metadata/<sprache>/support_url.txt`, `marketing_url.txt`, `privacy_url.txt` |
+| Neu in dieser Version (ab 1.1) | `metadata/<sprache>/release_notes.txt` (anlegen) |
+| Copyright, Kategorien, Rechte an Inhalten | `metadata/copyright.txt`, `primary_category.txt`, `secondary_category.txt`, `content_rights.txt` |
+| Altersfreigabe (alles „Keine“/„Nein“ → 4+) | `metadata/age_rating.json` |
+| Hinweise für die Prüfung | `metadata/review_information/notes.txt` |
+| Kontakt für die Prüfung | `metadata/review_information/first_name.txt`, `last_name.txt`, `email_address.txt`; die Telefonnummer steht bewusst nicht im Repo (öffentlich), sondern in `ASC_REVIEW_PHONE` |
 
-**Untertitel / Subtitle** (30/30)
+`<sprache>` ist `de-DE` (Primärsprache, „Sola Diashow“) oder `en-US` („Sola Slideshow“). iOS- und Mac-Version bekommen dieselben Texte.
 
-Deine Fotos als ruhige Diashow
+### Screenshots
 
-**Werbetext / Promotional text** (133/170)
+- iPhone und iPad: `screenshots/<sprache>/`, je Gerät in der Reihenfolge der Dateinamen. Größen: iPhone 6,9" (1320 × 2868), iPad 13" (2064 × 2752).
+- Mac: `screenshots-mac/<sprache>/` (2880 × 1800). Eigener Ordner, weil fastlane sonst versucht, sie in die iOS-Version zu laden.
 
-Wähl einen Ordner, ein Album oder ein paar Fotos – und lehn dich zurück. Deine Bilder bleiben bei dir, außer du schaltest iCloud ein.
+Entstanden im Simulator (iPhone 18 Pro Max, iPad Pro 13" M5) mit Demodaten: Debug-Build mit dem Startargument `-demoData YES` (siehe `DemoData.swift`; im Release-Build nicht enthalten). Die Bilder dafür vorher nach `Documents/Demo/{Abend,Sommer,Landschaften}` im App-Container des Simulators kopieren; die Diashows werden als Ordner angelegt. `-demoScreen settings` öffnet zusätzlich die oberste Diashow mit ihren Einstellungen (`iphone-3`), `-demoScreen play` spielt sie nur ab. Mac: Debug-Build mit `-demoData YES -demoFolder <ordner mit Abend, Sommer, Landschaften>` und `-demoWindow 720x830` (Fenstergröße in Punkten). Sprache mit `-AppleLanguages (en)` bzw. `(de)`; für die Statusleiste des iPads die Systemsprache des Simulators passend einstellen, Uhrzeit mit `xcrun simctl status_bar … override --time 09:41`. Alle Namen und Bilder sind erfunden.
 
-**Keywords** (99/100)
+Der Simulator speichert PNGs mit Alphakanal, den App Store Connect ablehnt: danach `swift tools/noalpha.swift appstore/screenshots*/*/*.png`.
 
-```
-foto,bilderrahmen,ordner,bilder,vollbild,zufall,überblenden,galerie,präsentation,mac,ipad,digital
-```
+Stand der Screenshots: `iphone-1`, `iphone-3`, `ipad-1` und die Mac-Screenshots vom 5.12.2026; `iphone-2` und `ipad-2` zeigen nur ein Bild und sind vom 28.10.2026.
 
-**Beschreibung / Description** (1126/4000)
+### Hochladen mit fastlane
 
-```
-Sola Diashow zeigt deine Fotos als ruhige, schöne Vollbild-Diashow.
+Einmalig: API-Schlüssel (Rolle „App Manager“) nach `~/.appstoreconnect/`, nie ins Repo; in `~/.zshrc` `ASC_KEY_ID`, `ASC_ISSUER_ID` und `ASC_REVIEW_PHONE` (siehe `fastlane/Fastfile`). Dann im Repo:
 
-Wähl einen Ordner in der Dateien-App – iCloud Drive, „Auf meinem iPhone“ oder ein anderer Speicherort – und alle Bilder darin und in den Unterordnern laufen der Reihe nach ab. Oder nimm ein ganzes Album aus der Fotos-App oder such dir einzelne Fotos aus deiner Mediathek aus.
-
-SO, WIE DU ES MAGST
-• Zeit pro Bild von 3 Sekunden bis 1 Stunde, oder eine eigene Zeit.
-• Zufallsreihenfolge, Überblenden und Bildschirm füllen.
-• Ein dezenter Fortschrittsbalken, wenn du ihn willst.
-• Antippen oder wischen für vor und zurück, auf dem iPad auch mit Tastatur.
-• Der Bildschirm bleibt an, solange die Diashow läuft – ideal als digitaler Bilderrahmen.
-
-DEINE DIASHOWS
-• Jede Diashow merkt sich ihre Einstellungen und bleibt in deiner Liste.
-• Ordner und Alben laufen direkt aus Dateien und Fotos und zeigen immer den aktuellen Stand.
-• Auf Wunsch behält die App eine verkleinerte Kopie, dann läuft die Diashow auch ohne Ordner oder Album und offline.
-• Diashows lassen sich umbenennen, löschen oder ausblenden.
-
-DEINE BILDER BLEIBEN BEI DIR
-• Kein Konto, keine Werbung, kein Tracking.
-• Alles bleibt auf deinem Gerät. Synchronisierung über deine eigene iCloud nur, wenn du sie einschaltest.
-
-Für iPhone, iPad und Mac. Sola Diashow ist kostenlos und Open Source.
+```bash
+fastlane metadata                       # iPhone/iPad: Texte, Screenshots, Altersfreigabe, Prüfungshinweise
+fastlane metadata platform:mac          # dasselbe für die Mac-Version
+fastlane metadata screenshots:false     # nur Texte
+fastlane build                          # ./build.sh --testflight (iPhone/iPad und Mac)
+fastlane select_build build:<nummer>                # Build der iOS-Version zuweisen
+fastlane select_build build:<nummer> platform:mac   # Build der Mac-Version zuweisen
+fastlane status                         # Versionen, Zustand, zugewiesener Build, letzte Uploads
 ```
 
-## English
-
-**Name** (14/30)
-
-Sola Slideshow
-
-**Untertitel / Subtitle** (30/30)
-
-Calm slideshows of your photos
-
-**Werbetext / Promotional text** (110/170)
-
-Pick a folder, an album or a few photos – and sit back. Your pictures stay with you unless you turn on iCloud.
-
-**Keywords** (92/100)
-
-```
-photo,picture,frame,folder,fullscreen,shuffle,crossfade,gallery,presentation,images,mac,ipad
-```
-
-**Beschreibung / Description** (983/4000)
-
-```
-Sola Slideshow shows your photos as a calm, beautiful full-screen slideshow.
-
-Choose a folder in the Files app – iCloud Drive, On My iPhone or any other location – and every image in it and its subfolders plays in order. Or play a whole album from the Photos app, or pick individual photos from your library.
-
-THE WAY YOU LIKE IT
-• Time per image from 3 seconds to 1 hour, or a time of your own.
-• Shuffle, crossfade and fill the screen.
-• A subtle progress bar, if you want one.
-• Tap or swipe to go forward and back; on iPad, use the keyboard too.
-• The screen stays on while the slideshow plays – perfect as a digital photo frame.
-
-YOUR SLIDESHOWS
-• Each slideshow remembers its settings and stays in your list.
-• Folders and albums play straight from Files and Photos and always show what is in them now.
-• If you like, the app keeps a resized copy, so the slideshow also plays without the folder or album, and offline.
-• Rename, delete or hide slideshows.
-
-YOUR PICTURES STAY WITH YOU
-• No account, no ads, no tracking.
-• Everything stays on your device. Sync through your own iCloud only if you turn it on.
-
-For iPhone, iPad and Mac. Sola Slideshow is free and open source.
-```
-
-## Hinweise für die Prüfung (App Review Information)
-
-Anmeldedaten: keine (Haken bei „Anmeldung erforderlich“ weglassen). Kontakt: dein Name, Telefonnummer und support@fiddlehead.eu.
-
-```
-Keine Anmeldung nötig. „Fotos oder Dateien wählen“ antippen und ein paar Fotos aus der Mediathek wählen; die Diashow startet sofort. Mitte antippen blendet die Bedienelemente ein, das „?“ erklärt die Bedienung.
-
-Ausgeblendete Diashows (Datenschutzfunktion, in der Hilfe beschrieben): Über das „…“-Menü einer Diashow wählt man „Ausblenden“ und bestätigt mit Face ID / Touch ID bzw. Gerätecode. Ausgeblendete Diashows öffnet die Zeile „Ausgeblendet“ unten auf der Startseite, ebenfalls nach Face ID / Touch ID bzw. Gerätecode – jedes Mal, auch wenn nichts ausgeblendet ist. Ohne Gerätecode erklärt ein Hinweis, dass einer nötig ist. Wer die App verlässt, schließt ausgeblendete Diashows.
-
-iCloud-Sync ist standardmäßig aus und wird in der Hilfe („?“) eingeschaltet.
-
-English: No sign-in needed. Tap "Pick photos or files", choose a few photos and the slideshow starts. Tap the center to show the controls; "?" explains everything. Hidden slideshows (a privacy feature described in help): choose Hide in a slideshow's "…" menu and confirm with Face ID / Touch ID or the device passcode. The "Hidden" row at the bottom of the start screen opens the hidden slideshows, also after Face ID / Touch ID or the passcode, every time, even when nothing is hidden. Without a device passcode an alert explains that one is needed. Leaving the app closes hidden slideshows. iCloud sync is off by default.
-```
-
-## Screenshots
-
-In `appstore/screenshots/<sprache>/`, in der Reihenfolge der Nummern hochladen. Größen: iPhone 6,9" (1320 × 2868), iPad 13" (2064 × 2752). Für den Mac App Store braucht es zusätzlich Mac-Screenshots (z. B. 2880 × 1800); die sind noch nicht dabei.
-
-Entstanden im Simulator (iPhone 18 Pro Max, iPad Pro 13" M5) mit Demodaten: Debug-Build mit dem Startargument `-demoData YES` (siehe `DemoData.swift`; im Release-Build nicht enthalten). Die Bilder dafür vorher nach `Documents/Demo/{Abend,Sommer,Landschaften}` im App-Container des Simulators kopieren; die Diashows werden als Ordner angelegt. `-demoScreen settings` öffnet zusätzlich die oberste Diashow mit ihren Einstellungen (`iphone-3`). Sprache mit `-AppleLanguages (en)` bzw. `(de)`; für die Statusleiste des iPads die Systemsprache des Simulators passend einstellen, Uhrzeit mit `xcrun simctl status_bar … override --time 09:41`. Alle Namen und Bilder sind erfunden.
-
-Stand der Screenshots: `iphone-1`, `iphone-3` und `ipad-1` vom 5.12.2026 (mit „…“-Menü, Album wählen und Ausgeblendet); `iphone-2` und `ipad-2` zeigen nur ein Bild und sind vom 28.10.2026.
-
-- `screenshots/de/ipad-1.png`
-- `screenshots/de/ipad-2.png`
-- `screenshots/de/iphone-1.png`
-- `screenshots/de/iphone-2.png`
-- `screenshots/de/iphone-3.png`
-- `screenshots/en/ipad-1.png`
-- `screenshots/en/ipad-2.png`
-- `screenshots/en/iphone-1.png`
-- `screenshots/en/iphone-2.png`
-- `screenshots/en/iphone-3.png`
+Nichts davon reicht zur Prüfung ein. Nicht über die API: App-Datenschutz („Daten werden nicht erfasst“), Preis und Verfügbarkeit – die bleiben in App Store Connect.
 
 ## Vor dem Einreichen
 
-- In der Datenschutzerklärung auf fiddlehead.eu steht noch `TODO: ladungsfähige Anschrift` bei „Verantwortlich“ – Adresse ergänzen (DSGVO).
-- In App Store Connect unter Business den **EU-Händlerstatus (DSA)** angeben, sonst erscheint die App in der EU nicht.
-- Archiv bauen: Xcode → Product → Archive (Release, Schema der App) → Distribute App → App Store Connect.
-- **CloudKit-Schema auf Production deployen** (CloudKit Console → Container der Diashow → Deploy Schema Changes).
-- Mac-Version (Mac Catalyst): in App Store Connect die Plattform macOS hinzufügen, eigenes Archiv für „Any Mac“ hochladen und Mac-Screenshots ergänzen – oder vorerst nur iOS veröffentlichen.
+Erledigt (5.12.2026):
+
+- [x] Texte, Kategorien, Copyright, Altersfreigabe, Rechte an Inhalten, Prüfungshinweise und Screenshots für iOS und Mac, Deutsch und Englisch (`fastlane metadata`, `fastlane metadata platform:mac`). Veröffentlichung: manuell.
+- [x] Build **1.0 (202611301234)** für iOS und Mac zugewiesen. Gebaut aus `49b3143` (PR #4); seitdem hat sich nur Debug-Code für Screenshots geändert.
+- [x] Datenschutzerklärung auf fiddlehead.eu mit Anschrift.
+
+Noch in App Store Connect:
+
+1. **App-Datenschutz:** „Daten werden nicht erfasst“ → Veröffentlichen.
+2. **Preise und Verfügbarkeit:** kostenlos, alle Länder.
+3. **CloudKit-Schema auf Production deployen** (CloudKit Console → `iCloud.eu.fiddlehead.sola.slideshow` → Deploy Schema Changes), falls noch nicht geschehen. Sonst kann der iCloud-Sync im App-Store-Build nichts speichern.
+4. In TestFlight kurz prüfen (iPhone und Mac), dann iOS- und Mac-Version „Zur Prüfung hinzufügen“.
+
+Nach der Freigabe: App-Store-Link auf fiddlehead.eu eintragen (`sola-slideshow/index.md`) und `git tag v1.0 49b3143 && git push origin v1.0`.

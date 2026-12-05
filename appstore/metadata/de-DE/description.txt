@@ -1,0 +1,22 @@
+Sola Diashow zeigt deine Fotos als ruhige, schöne Vollbild-Diashow.
+
+Wähl einen Ordner in der Dateien-App – iCloud Drive, „Auf meinem iPhone“ oder ein anderer Speicherort – und alle Bilder darin und in den Unterordnern laufen der Reihe nach ab. Oder nimm ein ganzes Album aus der Fotos-App oder such dir einzelne Fotos aus deiner Mediathek aus.
+
+SO, WIE DU ES MAGST
+• Zeit pro Bild von 3 Sekunden bis 1 Stunde, oder eine eigene Zeit.
+• Zufallsreihenfolge, Überblenden und Bildschirm füllen.
+• Ein dezenter Fortschrittsbalken, wenn du ihn willst.
+• Antippen oder wischen für vor und zurück, auf dem iPad auch mit Tastatur.
+• Der Bildschirm bleibt an, solange die Diashow läuft – ideal als digitaler Bilderrahmen.
+
+DEINE DIASHOWS
+• Jede Diashow merkt sich ihre Einstellungen und bleibt in deiner Liste.
+• Ordner und Alben laufen direkt aus Dateien und Fotos und zeigen immer den aktuellen Stand.
+• Auf Wunsch behält die App eine verkleinerte Kopie, dann läuft die Diashow auch ohne Ordner oder Album und offline.
+• Diashows lassen sich umbenennen, löschen oder ausblenden.
+
+DEINE BILDER BLEIBEN BEI DIR
+• Kein Konto, keine Werbung, kein Tracking.
+• Alles bleibt auf deinem Gerät. Synchronisierung über deine eigene iCloud nur, wenn du sie einschaltest.
+
+Für iPhone, iPad und Mac. Sola Diashow ist kostenlos und Open Source.
