@@ -37,9 +37,9 @@ Sola Diashow
 
 Deine Fotos als ruhige Diashow
 
-**Werbetext / Promotional text** (100/170)
+**Werbetext / Promotional text** (133/170)
 
-Wähl einen Ordner oder ein paar Fotos – und lehn dich zurück. Deine Bilder verlassen dein Gerät nie.
+Wähl einen Ordner, ein Album oder ein paar Fotos – und lehn dich zurück. Deine Bilder bleiben bei dir, außer du schaltest iCloud ein.
 
 **Keywords** (99/100)
 
@@ -55,7 +55,7 @@ Sola Diashow zeigt deine Fotos als ruhige, schöne Vollbild-Diashow.
 Wähl einen Ordner in der Dateien-App – iCloud Drive, „Auf meinem iPhone“ oder ein anderer Speicherort – und alle Bilder darin und in den Unterordnern laufen der Reihe nach ab. Oder nimm ein ganzes Album aus der Fotos-App oder such dir einzelne Fotos aus deiner Mediathek aus.
 
 SO, WIE DU ES MAGST
-• Zeit pro Bild von 3 Sekunden bis 1 Minute.
+• Zeit pro Bild von 3 Sekunden bis 1 Stunde, oder eine eigene Zeit.
 • Zufallsreihenfolge, Überblenden und Bildschirm füllen.
 • Ein dezenter Fortschrittsbalken, wenn du ihn willst.
 • Antippen oder wischen für vor und zurück, auf dem iPad auch mit Tastatur.
@@ -84,9 +84,9 @@ Sola Slideshow
 
 Calm slideshows of your photos
 
-**Werbetext / Promotional text** (84/170)
+**Werbetext / Promotional text** (110/170)
 
-Pick a folder or a few photos – and sit back. Your pictures never leave your device.
+Pick a folder, an album or a few photos – and sit back. Your pictures stay with you unless you turn on iCloud.
 
 **Keywords** (92/100)
 
@@ -102,7 +102,7 @@ Sola Slideshow shows your photos as a calm, beautiful full-screen slideshow.
 Choose a folder in the Files app – iCloud Drive, On My iPhone or any other location – and every image in it and its subfolders plays in order. Or play a whole album from the Photos app, or pick individual photos from your library.
 
 THE WAY YOU LIKE IT
-• Time per image from 3 seconds to 1 minute.
+• Time per image from 3 seconds to 1 hour, or a time of your own.
 • Shuffle, crossfade and fill the screen.
 • A subtle progress bar, if you want one.
 • Tap or swipe to go forward and back; on iPad, use the keyboard too.
@@ -139,7 +139,9 @@ English: No sign-in needed. Tap "Pick photos or files", choose a few photos and 
 
 In `appstore/screenshots/<sprache>/`, in der Reihenfolge der Nummern hochladen. Größen: iPhone 6,9" (1320 × 2868), iPad 13" (2064 × 2752). Für den Mac App Store braucht es zusätzlich Mac-Screenshots (z. B. 2880 × 1800); die sind noch nicht dabei.
 
-Entstanden im Simulator mit Demodaten: Debug-Build mit dem Startargument `-demoData YES` (siehe `DemoData.swift`; im Release-Build nicht enthalten). Alle Namen und Bilder sind erfunden.
+Entstanden im Simulator (iPhone 18 Pro Max, iPad Pro 13" M5) mit Demodaten: Debug-Build mit dem Startargument `-demoData YES` (siehe `DemoData.swift`; im Release-Build nicht enthalten). Die Bilder dafür vorher nach `Documents/Demo/{Abend,Sommer,Landschaften}` im App-Container des Simulators kopieren; die Diashows werden als Ordner angelegt. `-demoScreen settings` öffnet zusätzlich die oberste Diashow mit ihren Einstellungen (`iphone-3`). Sprache mit `-AppleLanguages (en)` bzw. `(de)`; für die Statusleiste des iPads die Systemsprache des Simulators passend einstellen, Uhrzeit mit `xcrun simctl status_bar … override --time 09:41`. Alle Namen und Bilder sind erfunden.
+
+Stand der Screenshots: `iphone-1`, `iphone-3` und `ipad-1` vom 5.12.2026 (mit „…“-Menü, Album wählen und Ausgeblendet); `iphone-2` und `ipad-2` zeigen nur ein Bild und sind vom 28.10.2026.
 
 - `screenshots/de/ipad-1.png`
 - `screenshots/de/ipad-2.png`

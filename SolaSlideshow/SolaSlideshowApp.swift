@@ -129,6 +129,22 @@ struct RootView: View {
         .onAppear {
             player.onFailure = { text in message = .init(text: text, isError: true) }
         }
+        #if DEBUG
+        // App Store screenshots: `-demoScreen settings` opens the top slideshow with its
+        // settings once the demo slideshows are there (see DemoData).
+        .task {
+            guard UserDefaults.standard.string(forKey: "demoScreen") == "settings" else { return }
+            while library.list(hidden: false).isEmpty || library.isBusy {
+                try? await Task.sleep(for: .milliseconds(300))
+            }
+            guard let top = library.list(hidden: false).first else { return }
+            openSaved(top)
+            // A folder is read first; the player opens once that is done.
+            for _ in 0..<50 where !player.isOpen { try? await Task.sleep(for: .milliseconds(200)) }
+            try? await Task.sleep(for: .seconds(1))
+            player.sheetOpen = true
+        }
+        #endif
     }
 
     /// Closes the hidden list and a hidden slideshow that is playing, and drops a Face ID

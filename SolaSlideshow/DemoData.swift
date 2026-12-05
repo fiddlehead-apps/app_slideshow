@@ -2,7 +2,8 @@
 import Foundation
 
 /// Sample slideshows for App Store screenshots, made from the images in the app's
-/// Documents/Demo/<folder> (copy them into the simulator's app container first).
+/// Documents/Demo/<folder> (copy them into the simulator's app container first). They are
+/// added as folders, so they play from there without a copy, like most people's slideshows.
 /// Only in debug builds, and only with the launch argument `-demoData YES` on an empty list.
 enum DemoData {
     static func seedIfRequested(_ library: Library) {
@@ -18,8 +19,9 @@ enum DemoData {
                 let dir = docs.appendingPathComponent("Demo/\(folder)", isDirectory: true)
                 let files = (try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? []
                 guard !files.isEmpty else { continue }
-                library.add(Images.items(fromFiles: files), name: name, origin: .picked)
-                while library.isBusy { try? await Task.sleep(for: .milliseconds(200)) }
+                library.add(Images.items(fromFiles: files), name: name, origin: .folder(dir))
+                // Apart in time, so they stay in this order in the list.
+                try? await Task.sleep(for: .milliseconds(500))
             }
         }
     }
